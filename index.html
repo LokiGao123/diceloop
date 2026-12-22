@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>DICELOOP — 像素骰子肉鸽 v3.1</title>
+<title>DICELOOP — 像素骰子肉鸽 v4</title>
 <style>
   :root {
     --panel-bg: #1e2833;
@@ -57,7 +57,6 @@
     min-height: 100dvh;
   }
 
-  /* 9:16 竖屏街机视口（移动端自适应 100dvh） */
   #app {
     position: relative;
     width: 100vw;
@@ -67,9 +66,7 @@
     max-height: 860px;
     background: #0e161d;
     border: 4px solid #304152;
-    box-shadow:
-      0 0 0 4px #06090d,
-      0 24px 70px rgba(0, 0, 0, 0.9);
+    box-shadow: 0 0 0 4px #06090d, 0 24px 70px rgba(0, 0, 0, 0.9);
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -79,7 +76,6 @@
   #app.shake-sm { animation: shakeSm 0.16s steps(3); }
   #app.shake-lg { animation: shakeLg 0.28s steps(5); }
 
-  /* 动态像素漩涡背景画布 (Balatro 风格) */
   #bg-canvas {
     position: absolute;
     inset: 0;
@@ -90,7 +86,6 @@
     pointer-events: none;
   }
 
-  /* 粒子特效画布 */
   #fx-canvas {
     position: absolute;
     inset: 0;
@@ -101,7 +96,6 @@
     pointer-events: none;
   }
 
-  /* CRT 扫描线 + 暗角立体氛围层 */
   .crt-overlay {
     position: absolute;
     inset: 0;
@@ -125,7 +119,6 @@
     flex-shrink: 0;
   }
 
-  /* 3D 厚边框像素面板 */
   .px-panel {
     position: relative;
     background: var(--panel-bg);
@@ -137,9 +130,8 @@
       0 10px 18px rgba(0, 0, 0, 0.45);
   }
 
-  /* 3D 凹槽托盘 */
   .px-well {
-    background: rgba(10, 15, 21, 0.62);
+    background: rgba(10, 15, 21, 0.64);
     border: 3px solid var(--outline);
     box-shadow:
       inset 0 4px 0 rgba(0,0,0,0.55),
@@ -147,7 +139,6 @@
       0 3px 0 rgba(255,255,255,0.06);
   }
 
-  /* 3D 厚按钮 */
   .px-btn {
     font-family: inherit;
     font-weight: 900;
@@ -163,17 +154,10 @@
     text-shadow: 0 2px 0 rgba(0,0,0,0.65);
     transition: transform 0.06s steps(2), box-shadow 0.06s steps(2), filter 0.1s;
   }
-  .px-btn-row {
-    flex-direction: row;
-    gap: 6px;
-  }
+  .px-btn-row { flex-direction: row; gap: 6px; }
   .px-btn:hover:not(:disabled) { filter: brightness(1.08); }
   .px-btn:active:not(:disabled) { transform: translateY(4px); }
-  .px-btn:disabled {
-    opacity: 0.42;
-    cursor: not-allowed;
-    filter: grayscale(0.55);
-  }
+  .px-btn:disabled { opacity: 0.42; cursor: not-allowed; filter: grayscale(0.55); }
 
   .btn-blue {
     background: var(--chips);
@@ -199,6 +183,12 @@
   }
   .btn-green:active:not(:disabled) { box-shadow: inset 0 2px 0 var(--green-lo), 0 2px 0 #08331a; }
 
+  .btn-purple {
+    background: #8e44ad;
+    box-shadow: inset 0 3px 0 #d896ff, inset 0 -4px 0 #4d1966, 0 6px 0 #260a33, 0 8px 14px rgba(0,0,0,0.45);
+  }
+  .btn-purple:active:not(:disabled) { box-shadow: inset 0 2px 0 #4d1966, 0 2px 0 #260a33; }
+
   .btn-dark {
     background: #334659;
     box-shadow: inset 0 3px 0 #5b748f, inset 0 -4px 0 #1c2833, 0 5px 0 #090d12;
@@ -216,7 +206,7 @@
     flex-direction: column;
     align-items: center;
     justify-content: space-between;
-    padding: 32px 20px 24px;
+    padding: 28px 20px 22px;
   }
   #title-screen.hidden { display: none; }
 
@@ -231,56 +221,39 @@
     box-shadow: 0 4px 0 rgba(0,0,0,0.6);
   }
 
-  .title-logo-wrap {
-    text-align: center;
-    margin-top: 6px;
-    transform-style: preserve-3d;
-  }
-  .title-letters {
-    display: inline-flex;
-    gap: 4px;
-    align-items: flex-end;
-  }
+  .title-logo-wrap { text-align: center; margin-top: 4px; }
+  .title-letters { display: inline-flex; gap: 4px; align-items: flex-end; }
   .title-char {
     display: inline-block;
-    font-size: 44px;
+    font-size: 42px;
     font-weight: 900;
     line-height: 1;
-    padding: 4px 4px;
+    padding: 4px 3px;
     color: #fff;
-    text-shadow:
-      0 3px 0 #991822,
-      0 6px 0 #4d0810,
-      0 9px 0 #090c11,
-      4px 9px 12px rgba(0,0,0,0.65);
+    text-shadow: 0 3px 0 #991822, 0 6px 0 #4d0810, 0 9px 0 #090c11, 4px 9px 12px rgba(0,0,0,0.65);
     animation: titleBob 2.2s ease-in-out infinite;
     animation-delay: calc(var(--i) * 0.12s);
   }
   .title-char.gold-ch {
     color: var(--gold);
-    text-shadow:
-      0 3px 0 #b86a00,
-      0 6px 0 #593000,
-      0 9px 0 #090c11,
-      4px 9px 12px rgba(0,0,0,0.65);
+    text-shadow: 0 3px 0 #b86a00, 0 6px 0 #593000, 0 9px 0 #090c11, 4px 9px 12px rgba(0,0,0,0.65);
   }
   .title-sub {
-    margin-top: 10px;
+    margin-top: 8px;
     font-size: 12px;
     font-weight: 900;
-    letter-spacing: 3px;
+    letter-spacing: 2px;
     color: #dbe8f5;
     text-shadow: 0 2px 0 #090c11;
   }
 
-  /* 主界面正方卡牌式展示台 */
   .hero-stage {
     position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    height: 192px;
+    height: 175px;
     width: 100%;
   }
   .hero-cards-fan {
@@ -289,12 +262,12 @@
     align-items: center;
     justify-content: center;
     width: 248px;
-    height: 150px;
+    height: 138px;
   }
   .hero-deco-card {
     position: absolute;
-    width: 72px;
-    height: 94px;
+    width: 70px;
+    height: 92px;
     background: #232d3d;
     border: 3px solid var(--outline);
     box-shadow: inset 0 3px 0 rgba(255,255,255,0.2), 0 10px 0 rgba(0,0,0,0.55);
@@ -307,14 +280,12 @@
   }
   .hero-deco-card.left {
     left: 6px;
-    transform: rotate(-14deg) translateY(8px);
     border-color: #c56cf0;
     background: #2b1d3d;
     animation: floatLeft 3.1s ease-in-out infinite;
   }
   .hero-deco-card.right {
     right: 6px;
-    transform: rotate(14deg) translateY(8px);
     border-color: var(--gold);
     background: #302818;
     animation: floatRight 3.4s ease-in-out infinite;
@@ -330,14 +301,14 @@
   }
   .hero-die-wrap:active { transform: scale(0.92) rotate(-7deg); }
   #hero-die-canvas {
-    width: 96px;
-    height: 96px; /* 严格 1:1 正方形 */
+    width: 92px;
+    height: 92px;
     image-rendering: pixelated;
     animation: heroFloat 2.6s ease-in-out infinite;
     filter: drop-shadow(0 14px 4px rgba(0,0,0,0.65));
   }
   .hero-tap-tip {
-    margin-top: 10px;
+    margin-top: 8px;
     font-size: 11px;
     color: rgba(235, 245, 255, 0.8);
     text-shadow: 0 2px 0 #000;
@@ -346,51 +317,38 @@
 
   .title-record-bar {
     width: 100%;
-    padding: 9px 12px;
+    padding: 8px 12px;
     display: flex;
     justify-content: space-around;
     align-items: center;
     font-size: 12px;
     font-weight: 900;
   }
-  .rec-item {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-  }
+  .rec-item { display: flex; flex-direction: column; align-items: center; gap: 2px; }
   .rec-label { font-size: 10px; color: var(--muted); }
   .rec-val { font-size: 15px; color: var(--gold); text-shadow: 0 2px 0 #000; }
 
-  .title-menu {
+  .title-menu { width: 100%; display: flex; flex-direction: column; gap: 9px; }
+  .title-resume-btn {
     width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 11px;
+    padding: 13px 14px;
+    font-size: 17px;
+    letter-spacing: 1px;
+    display: none;
   }
+  .title-resume-btn.show { display: inline-flex; }
   .title-start-btn {
     width: 100%;
-    padding: 15px 16px;
-    font-size: 20px;
-    letter-spacing: 3px;
+    padding: 14px 16px;
+    font-size: 19px;
+    letter-spacing: 2px;
   }
-  .title-sub-btns {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  .title-sec-btn {
-    padding: 10px 8px;
-    font-size: 13px;
-  }
-  .title-footer {
-    font-size: 10px;
-    color: rgba(200, 220, 240, 0.55);
-    letter-spacing: 1px;
-  }
+  .title-sub-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .title-sec-btn { padding: 10px 8px; font-size: 13px; }
+  .title-footer { font-size: 10px; color: rgba(200, 220, 240, 0.55); letter-spacing: 1px; }
 
   /* =========================
-     游戏主容器 (GAME SCREEN)
+     游戏主界面 (GAME SCREEN)
   ========================= */
   #game-screen {
     position: relative;
@@ -406,7 +364,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 7px 9px 6px;
+    padding: 6px 9px 5px;
     background: rgba(9, 13, 19, 0.74);
     border-bottom: 3px solid var(--outline);
     flex-shrink: 0;
@@ -421,11 +379,7 @@
     color: var(--gold);
     text-shadow: 0 2px 0 #000;
   }
-  .top-actions {
-    display: flex;
-    gap: 4px;
-    align-items: center;
-  }
+  .top-actions { display: flex; gap: 4px; align-items: center; }
   .mini-btn {
     display: inline-flex;
     align-items: center;
@@ -440,27 +394,12 @@
     cursor: pointer;
     font-weight: 900;
   }
-  .mini-btn.active-spd {
-    background: #c77b00;
-    color: #fff;
-  }
-  .mini-btn:active {
-    transform: translateY(2px);
-    box-shadow: 0 1px 0 #080b0f;
-  }
+  .mini-btn.active-spd { background: #c77b00; color: #fff; }
+  .mini-btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #080b0f; }
 
-  /* 关卡 HUD */
-  .hud {
-    margin: 7px 10px 6px;
-    padding: 8px 10px;
-    flex-shrink: 0;
-  }
-  .hud-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 8px;
-  }
+  /* HUD */
+  .hud { margin: 6px 10px 5px; padding: 7px 10px; flex-shrink: 0; }
+  .hud-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
   .stage-tag {
     display: inline-flex;
     align-items: center;
@@ -473,51 +412,40 @@
     box-shadow: inset 0 -2px 0 rgba(0,0,0,0.5);
     color: #fff;
   }
-  .stage-tag.boss {
-    border-color: var(--mult);
-    color: #ff99a2;
-    background: #331018;
-  }
+  .stage-tag.boss { border-color: var(--mult); color: #ff99a2; background: #331018; }
   .gold-pill {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 900;
     color: var(--gold);
     background: #101720;
     border: 2px solid var(--gold-lo);
-    padding: 2px 9px;
+    padding: 2px 8px;
     text-shadow: 0 2px 0 #000;
-    box-shadow: inset 0 2px 0 rgba(0,0,0,0.45);
   }
   .score-line {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    margin-top: 6px;
+    margin-top: 5px;
     font-size: 12px;
     font-weight: 900;
   }
   .score-cur {
-    font-size: 22px;
+    font-size: 21px;
     font-weight: 900;
     color: #fff;
     text-shadow: 0 3px 0 #000;
     display: inline-block;
     transition: transform 0.08s;
   }
-  .score-cur.bump-score {
-    transform: scale(1.18);
-    color: #7ef2ad;
-  }
-  .score-target {
-    font-size: 12px;
-    color: var(--muted);
-  }
+  .score-cur.bump-score { transform: scale(1.18); color: #7ef2ad; }
+  .score-target { font-size: 12px; color: var(--muted); }
   .progress-wrap {
-    margin-top: 5px;
-    height: 12px;
+    margin-top: 4px;
+    height: 11px;
     background: #0a1017;
     border: 2px solid var(--outline);
     box-shadow: inset 0 2px 0 rgba(0,0,0,0.7);
@@ -526,52 +454,53 @@
   .progress-fill {
     height: 100%;
     width: 0%;
-    background: repeating-linear-gradient(
-      90deg,
-      #2ed573 0px,
-      #2ed573 8px,
-      #1fa858 8px,
-      #1fa858 12px
-    );
+    background: repeating-linear-gradient(90deg, #2ed573 0px, #2ed573 8px, #1fa858 8px, #1fa858 12px);
     box-shadow: inset 0 2px 0 #8ef5b8;
     transition: width 0.3s steps(10);
   }
+  /* Boss 生效横幅 & 提前预告条 */
   .boss-banner {
-    margin-top: 6px;
-    padding: 4px 8px;
+    margin-top: 5px;
+    padding: 4px 7px;
     background: #38101a;
     border: 2px solid var(--mult);
     color: #ffc2c8;
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 900;
     display: none;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
   }
   .boss-banner.show { display: flex; }
+  .boss-preview-strip {
+    margin-top: 5px;
+    padding: 3px 7px;
+    background: rgba(15, 22, 31, 0.72);
+    border: 2px solid #354b61;
+    color: #b7cae0;
+    font-size: 10px;
+    font-weight: 700;
+    display: none;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+  }
+  .boss-preview-strip.show { display: flex; }
 
   /* 徽章卡槽 */
-  .badge-section {
-    margin: 0 10px 6px;
-    padding: 6px 8px 8px;
-    flex-shrink: 0;
-  }
+  .badge-section { margin: 0 10px 5px; padding: 5px 8px 7px; flex-shrink: 0; }
   .section-label {
     display: flex;
     justify-content: space-between;
     font-size: 10px;
     color: #b7cae0;
-    margin-bottom: 5px;
+    margin-bottom: 4px;
     font-weight: 900;
     text-shadow: 0 1px 0 #000;
   }
-  .badge-slots {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 7px;
-  }
+  .badge-slots { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
   .badge-slot {
-    aspect-ratio: 3 / 3.7;
+    aspect-ratio: 3 / 3.6;
     background: rgba(11, 17, 24, 0.55);
     border: 2px dashed #344c63;
     display: flex;
@@ -580,43 +509,27 @@
     justify-content: center;
     position: relative;
     cursor: pointer;
-    padding: 4px 2px;
+    padding: 3px 2px;
     text-align: center;
-    transform-style: preserve-3d;
   }
   .badge-slot.filled {
     border-style: solid;
     border-width: 3px;
     background: #f0ece1;
     color: #161c24;
-    box-shadow:
-      inset 0 0 0 2px #d4cdbd,
-      0 5px 0 #090c11,
-      0 8px 12px rgba(0,0,0,0.55);
+    box-shadow: inset 0 0 0 2px #d4cdbd, 0 5px 0 #090c11, 0 7px 11px rgba(0,0,0,0.55);
     animation: cardIdle 3.2s ease-in-out infinite;
     animation-delay: calc(var(--slot-i) * 0.35s);
     transition: transform 0.1s steps(3);
   }
-  .badge-slot.filled:hover {
-    transform: translateY(-4px) scale(1.04);
-    z-index: 8;
-  }
-  .badge-slot.rarity-common {
-    border-color: #4cc3dc;
-    background: linear-gradient(180deg, #eef6fa 0%, #d3e5ef 100%);
-  }
-  .badge-slot.rarity-rare {
-    border-color: #f5b324;
-    background: linear-gradient(180deg, #fff7e0 0%, #f0da9e 100%);
-  }
+  .badge-slot.filled:hover { transform: translateY(-4px) scale(1.04); z-index: 8; }
+  .badge-slot.rarity-common { border-color: #4cc3dc; background: linear-gradient(180deg, #eef6fa 0%, #d3e5ef 100%); }
+  .badge-slot.rarity-rare { border-color: #f5b324; background: linear-gradient(180deg, #fff7e0 0%, #f0da9e 100%); }
   .badge-slot.rarity-epic {
     border-color: #c56cf0;
     background: linear-gradient(155deg, #2b1a42 0%, #46236b 45%, #233054 100%);
     color: #fff;
-    box-shadow:
-      inset 0 0 0 2px rgba(210, 150, 255, 0.35),
-      0 5px 0 #090c11,
-      0 8px 14px rgba(130, 40, 200, 0.45);
+    box-shadow: inset 0 0 0 2px rgba(210, 150, 255, 0.35), 0 5px 0 #090c11, 0 7px 14px rgba(130, 40, 200, 0.45);
   }
   .badge-slot.rarity-epic::before {
     content: "";
@@ -626,8 +539,8 @@
     pointer-events: none;
   }
   .badge-art-frame {
-    width: 38px;
-    height: 38px;
+    width: 36px;
+    height: 36px;
     background: #141e29;
     border: 2px solid var(--outline);
     display: flex;
@@ -635,13 +548,7 @@
     justify-content: center;
     box-shadow: inset 0 2px 0 rgba(0,0,0,0.4);
   }
-  .badge-name {
-    font-size: 9px;
-    font-weight: 900;
-    line-height: 1.1;
-    margin-top: 3px;
-    letter-spacing: -0.3px;
-  }
+  .badge-name { font-size: 9px; font-weight: 900; line-height: 1.1; margin-top: 2px; letter-spacing: -0.3px; }
   .badge-val {
     position: absolute;
     bottom: -6px;
@@ -667,38 +574,23 @@
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    padding: 2px 10px 10px;
+    padding: 2px 10px 9px;
     overflow-y: auto;
     position: relative;
   }
-
-  #play-view {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    height: 100%;
-  }
+  #play-view { display: flex; flex-direction: column; justify-content: space-between; height: 100%; }
   #play-view.hidden { display: none; }
-  #shop-view {
-    display: none;
-    flex-direction: column;
-    gap: 8px;
-    height: 100%;
-  }
+  #shop-view { display: none; flex-direction: column; gap: 8px; padding-bottom: 6px; }
   #shop-view.active { display: flex; }
 
-  /* 计分板（带冲撞动画） */
-  .formula-board {
-    padding: 8px 10px 10px;
-    text-align: center;
-    background: #151e28;
-  }
+  /* 计分板 */
+  .formula-board { padding: 7px 10px 8px; text-align: center; background: #151e28; }
   .hand-title {
-    font-size: 15px;
+    font-size: 14px;
     font-weight: 900;
     color: var(--gold);
     letter-spacing: 1px;
-    margin-bottom: 7px;
+    margin-bottom: 6px;
     text-shadow: 0 2px 0 #000;
     display: flex;
     justify-content: center;
@@ -713,171 +605,133 @@
     border: 2px solid var(--outline);
     box-shadow: 0 2px 0 #000;
   }
-  .formula-boxes {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-  }
+  .formula-boxes { display: flex; align-items: center; justify-content: center; gap: 8px; }
   .calc-box {
     flex: 1;
     max-width: 145px;
-    padding: 7px 6px;
+    padding: 6px 6px;
     border: 3px solid var(--outline);
-    font-size: 25px;
+    font-size: 24px;
     font-weight: 900;
     color: #fff;
     text-shadow: 0 3px 0 rgba(0,0,0,0.6);
     transition: transform 0.1s steps(3);
-    position: relative;
   }
-  .calc-chips {
-    background: var(--chips);
-    box-shadow: inset 0 3px 0 var(--chips-hi), inset 0 -5px 0 var(--chips-lo), 0 5px 0 #071b33;
-  }
-  .calc-mult {
-    background: var(--mult);
-    box-shadow: inset 0 3px 0 var(--mult-hi), inset 0 -5px 0 var(--mult-lo), 0 5px 0 #38070d;
-  }
+  .calc-chips { background: var(--chips); box-shadow: inset 0 3px 0 var(--chips-hi), inset 0 -5px 0 var(--chips-lo), 0 5px 0 #071b33; }
+  .calc-mult { background: var(--mult); box-shadow: inset 0 3px 0 var(--mult-hi), inset 0 -5px 0 var(--mult-lo), 0 5px 0 #38070d; }
   .calc-mult.on-fire {
-    box-shadow:
-      inset 0 3px 0 #fff08a,
-      inset 0 -5px 0 var(--mult-lo),
-      0 0 20px rgba(255, 110, 40, 0.95),
-      0 5px 0 #38070d;
+    box-shadow: inset 0 3px 0 #fff08a, inset 0 -5px 0 var(--mult-lo), 0 0 20px rgba(255, 110, 40, 0.95), 0 5px 0 #38070d;
     animation: firePulse 0.42s steps(3) infinite;
   }
-  .calc-x {
-    font-size: 22px;
-    font-weight: 900;
-    color: #ff9f43;
-    text-shadow: 0 3px 0 #000;
-    transition: transform 0.1s;
-  }
-  .calc-box.bump {
-    transform: scale(1.18) rotate(-3deg);
-    filter: brightness(1.18);
-  }
-  .calc-box.bump-big {
-    transform: scale(1.26) rotate(4deg);
-    filter: brightness(1.3);
-  }
+  .calc-x { font-size: 21px; font-weight: 900; color: #ff9f43; text-shadow: 0 3px 0 #000; }
+  .calc-box.bump { transform: scale(1.18) rotate(-3deg); filter: brightness(1.18); }
+  .calc-box.bump-big { transform: scale(1.26) rotate(4deg); filter: brightness(1.3); }
   .calc-chips.clash-in { transform: translateX(14px) scale(1.15); }
   .calc-mult.clash-in  { transform: translateX(-14px) scale(1.15); }
 
   .score-burst {
-    margin-top: 8px;
-    min-height: 22px;
-    font-size: 13px;
+    margin-top: 6px;
+    min-height: 20px;
+    font-size: 12px;
     font-weight: 900;
     color: var(--green);
     text-shadow: 0 2px 0 #000;
     transition: transform 0.12s steps(3);
   }
   .score-burst.mega-pop {
-    font-size: 17px;
-    transform: scale(1.14);
+    font-size: 16px;
+    transform: scale(1.12);
     color: #fff275 !important;
     text-shadow: 0 3px 0 #000, 0 0 12px rgba(255, 220, 70, 0.8);
   }
 
   /* =========================
-     正方形卡牌式像素骰子桌面区
+     6~7 颗正方形骰子两排桌面布局 (3+3 或 4+3)
   ========================= */
   .dice-arena {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 12px 4px 12px;
+    padding: 6px 2px 4px;
     position: relative;
+    flex: 1;
   }
   .dice-hint {
     font-size: 10px;
     color: #c2d4e6;
-    margin-bottom: 14px;
+    margin-bottom: 10px;
     font-weight: 700;
     text-shadow: 0 2px 0 #000;
     background: rgba(9, 13, 19, 0.52);
-    padding: 3px 10px;
+    padding: 2px 10px;
     border: 2px solid rgba(0,0,0,0.45);
   }
-  .dice-row {
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 9px;
+  .dice-rows-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
     width: 100%;
-    padding: 6px 2px;
+    align-items: center;
   }
+  .dice-row-line {
+    display: flex;
+    justify-content: center;
+    gap: 14px;
+    width: 100%;
+  }
+  .dice-row-line.row-4 { gap: 10px; }
+
   .die-wrap {
     display: flex;
     flex-direction: column;
     align-items: center;
     position: relative;
     cursor: pointer;
-    transform-style: preserve-3d;
+    width: 68px;
   }
-  /* 独立的柔和桌面悬浮投影，提供卡牌式微景深而不拉长骰子本身 */
+  .dice-row-line.row-4 .die-wrap { width: 62px; }
+
   .die-shadow {
-    width: 80%;
-    height: 7px;
+    width: 78%;
+    height: 6px;
     background: rgba(5, 8, 13, 0.58);
-    margin-top: 5px;
+    margin-top: 4px;
     transition: transform 0.14s steps(3), opacity 0.14s;
     pointer-events: none;
   }
-  /* 严格 1:1 正方形骰子牌面 */
   .die-canvas {
     width: 100%;
-    max-width: 64px;
     aspect-ratio: 1 / 1;
     image-rendering: pixelated;
     transition: transform 0.12s steps(3), filter 0.12s;
     animation: dieCardIdle 3s ease-in-out infinite;
-    animation-delay: calc(var(--die-i) * 0.28s);
+    animation-delay: calc(var(--die-i) * 0.25s);
   }
-  .die-wrap:hover .die-canvas {
-    transform: translateY(-5px) rotate(-3deg);
-  }
-  /* 参与计分：微亮绿边光晕 */
-  .die-wrap.scoring .die-canvas {
-    filter: drop-shadow(0 0 6px rgba(46, 213, 115, 0.85));
-  }
-  /* 锁仓：像选中的小丑牌一样抬升倾斜，底部影子变淡缩小 */
+  .die-wrap:hover .die-canvas { transform: translateY(-4px) rotate(-3deg); }
+  .die-wrap.scoring .die-canvas { filter: drop-shadow(0 0 6px rgba(46, 213, 115, 0.88)); }
   .die-wrap.locked .die-canvas {
     animation: none;
-    transform: translateY(-13px) rotate(3deg);
+    transform: translateY(-11px) rotate(3deg);
     filter: drop-shadow(0 0 6px rgba(255, 190, 46, 0.95));
   }
-  .die-wrap.locked .die-shadow {
-    transform: scale(0.76) translateY(2px);
-    opacity: 0.36;
-  }
-  /* 锈锁（Boss 强制锁死） */
+  .die-wrap.locked .die-shadow { transform: scale(0.75) translateY(2px); opacity: 0.36; }
   .die-wrap.rust-locked .die-canvas {
     animation: none;
-    transform: translateY(-10px) rotate(-3deg);
+    transform: translateY(-9px) rotate(-3deg);
     filter: drop-shadow(0 0 7px rgba(254, 76, 85, 0.95));
   }
-  /* 结算触发重击弹跳 */
   .die-wrap.triggering .die-canvas {
     animation: dieSlam 0.28s steps(4) forwards !important;
     filter: drop-shadow(0 0 14px #fff) !important;
   }
-  .die-wrap.triggering .die-shadow {
-    transform: scale(0.62) translateY(3px);
-    opacity: 0.28;
-  }
-  .die-wrap.rolling .die-canvas {
-    animation: diceJitter 0.11s infinite steps(2) !important;
-  }
-  .die-wrap.disabled-ban .die-canvas {
-    filter: grayscale(0.92) brightness(0.52);
-  }
+  .die-wrap.triggering .die-shadow { transform: scale(0.6) translateY(3px); opacity: 0.26; }
+  .die-wrap.rolling .die-canvas { animation: diceJitter 0.11s infinite steps(2) !important; }
+  .die-wrap.disabled-ban .die-canvas { filter: grayscale(0.92) brightness(0.52); }
 
   .lock-pin {
     position: absolute;
-    top: -21px;
+    top: -19px;
     right: 0px;
     z-index: 6;
     background: var(--gold);
@@ -887,16 +741,13 @@
     display: none;
   }
   .die-wrap.locked .lock-pin { display: flex; }
-  .die-wrap.rust-locked .lock-pin {
-    display: flex;
-    background: var(--mult);
-  }
+  .die-wrap.rust-locked .lock-pin { display: flex; background: var(--mult); }
 
   .die-meta {
-    margin-top: 4px;
+    margin-top: 3px;
     font-size: 10px;
     font-weight: 900;
-    height: 15px;
+    height: 14px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -907,7 +758,7 @@
   .tag-bench { color: #8fa6bc; font-size: 9px; }
   .tag-score { color: #55f298; font-size: 10px; }
 
-  /* 小丑牌式实体飘字胶囊 (Pill Pop) */
+  /* 实体飘字胶囊 */
   .float-pill {
     position: absolute;
     left: 50%;
@@ -933,53 +784,30 @@
     padding: 3px 9px;
     box-shadow: 0 0 12px rgba(254, 76, 85, 0.9), 0 4px 0 #090c11;
   }
-  .pill-gold  { background: #e59812; color: #fff; }
-  .pill-warn  { background: #47586b; color: #ffb8c0; }
+  .pill-gold { background: #e59812; color: #fff; }
+  .pill-warn { background: #47586b; color: #ffb8c0; }
 
-  /* 底部控制区 */
-  .controls {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-  .action-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-  .big-btn {
-    padding: 12px 8px;
-    font-size: 16px;
-    letter-spacing: 1px;
-  }
-  .big-btn-top {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-  }
-  .big-btn small {
-    display: block;
-    font-size: 10px;
-    font-weight: 700;
-    opacity: 0.92;
-  }
+  /* 底部操作栏 */
+  .controls { display: flex; flex-direction: column; gap: 7px; flex-shrink: 0; }
+  .action-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .big-btn { padding: 11px 8px; font-size: 16px; letter-spacing: 1px; }
+  .big-btn-top { display: flex; align-items: center; justify-content: center; gap: 6px; }
+  .big-btn small { display: block; font-size: 10px; font-weight: 700; opacity: 0.92; }
   .sub-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 6px 9px;
-    font-size: 12px;
+    padding: 5px 9px;
+    font-size: 11px;
     font-weight: 900;
   }
-  .sub-bar-btns {
-    display: flex;
-    gap: 6px;
-  }
+  .sub-bar-btns { display: flex; gap: 6px; }
 
-  /* 商店样式 */
+  /* =========================
+     商店界面（3徽章 + 2特殊骰子 + 2消耗品）
+  ========================= */
   .shop-header {
-    padding: 8px 10px;
+    padding: 7px 10px;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -988,40 +816,56 @@
   .shop-title {
     display: flex;
     align-items: center;
-    gap: 7px;
-    font-size: 16px;
+    gap: 6px;
+    font-size: 15px;
     font-weight: 900;
     color: var(--gold);
     text-shadow: 0 2px 0 #000;
   }
-  .shop-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-  }
-  .shop-card {
-    padding: 8px;
+  /* 徽章紧凑横条卡片，3个无挤压 */
+  .shop-badge-list { display: flex; flex-direction: column; gap: 6px; }
+  .shop-row-card {
+    padding: 6px 8px;
     display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    min-height: 118px;
+    align-items: center;
+    gap: 8px;
     background: #1b2633;
   }
-  .shop-card.sold {
-    opacity: 0.42;
+  .shop-row-card.sold {
+    opacity: 0.4;
     justify-content: center;
-    align-items: center;
+    min-height: 48px;
+    font-size: 12px;
     font-weight: 900;
     color: var(--muted);
   }
-  .shop-card-top {
+  .shop-row-info { flex: 1; min-width: 0; }
+  .shop-row-head { display: flex; align-items: center; gap: 5px; }
+  .shop-row-desc { font-size: 10px; color: #c4d5e6; margin-top: 2px; line-height: 1.3; }
+  .shop-row-buy { padding: 7px 9px; font-size: 11px; flex-shrink: 0; }
+
+  .shop-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+  .shop-card {
+    padding: 7px;
     display: flex;
-    align-items: center;
-    gap: 6px;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: 104px;
+    background: #1b2633;
   }
+  .shop-card.dice-shelf { background: #1e2438; border-color: #2f2042; }
+  .shop-card.sold {
+    opacity: 0.4;
+    justify-content: center;
+    align-items: center;
+    font-weight: 900;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .shop-card-top { display: flex; align-items: center; gap: 6px; }
   .shop-icon-box {
-    width: 34px;
-    height: 34px;
+    width: 32px;
+    height: 32px;
     background: #101720;
     border: 2px solid var(--outline);
     display: flex;
@@ -1029,49 +873,46 @@
     justify-content: center;
     flex-shrink: 0;
   }
-  .shop-card-name {
-    font-size: 12px;
-    font-weight: 900;
+  .shop-card-name { font-size: 12px; font-weight: 900; }
+  .shop-card-rarity { font-size: 9px; padding: 1px 4px; border: 1px solid #000; font-weight: 900; }
+  .shop-card-desc { font-size: 10px; color: #c8d8e8; margin: 5px 0; line-height: 1.32; flex: 1; }
+  .shop-buy-btn { width: 100%; padding: 6px; font-size: 11px; }
+
+  .mini-faces-row {
+    display: flex;
+    gap: 3px;
+    margin: 4px 0 3px;
   }
-  .shop-card-rarity {
-    font-size: 9px;
-    padding: 1px 4px;
-    border: 1px solid #000;
-    margin-left: auto;
-    font-weight: 900;
-  }
-  .shop-card-desc {
+  .mini-face {
+    width: 19px;
+    height: 19px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #101720;
+    border: 1px solid #41576e;
     font-size: 11px;
-    color: #c8d8e8;
-    margin: 6px 0;
-    line-height: 1.35;
-    flex: 1;
+    font-weight: 900;
+    color: #fff;
   }
-  .shop-buy-btn {
-    width: 100%;
-    padding: 6px;
-    font-size: 12px;
-  }
+  .mini-face.hi-pip { color: var(--gold); border-color: var(--gold-lo); }
+
   .next-preview {
     font-size: 11px;
-    padding: 7px 9px;
-    background: rgba(14, 21, 29, 0.84);
+    padding: 6px 8px;
+    background: rgba(14, 21, 29, 0.85);
     border: 2px solid #354c63;
     color: #d3e2f0;
     text-align: center;
     font-weight: 700;
   }
-  .next-preview.boss-warn {
-    border-color: var(--mult);
-    background: #331019;
-    color: #ffc2c8;
-  }
+  .next-preview.boss-warn { border-color: var(--mult); background: #331019; color: #ffc2c8; }
 
   /* 弹窗系统 */
   .modal-mask {
     position: absolute;
     inset: 0;
-    background: rgba(4, 7, 11, 0.84);
+    background: rgba(4, 7, 11, 0.85);
     display: none;
     justify-content: center;
     align-items: center;
@@ -1081,9 +922,9 @@
   .modal-mask.show { display: flex; }
   .modal-card {
     width: 100%;
-    max-height: 85%;
+    max-height: 86%;
     overflow-y: auto;
-    padding: 14px;
+    padding: 13px;
     background: #1b2734;
     border: 4px solid var(--outline);
     box-shadow: inset 0 3px 0 rgba(255,255,255,0.16), 0 10px 0 #05070a;
@@ -1098,39 +939,13 @@
     align-items: center;
     text-shadow: 0 2px 0 #000;
   }
-  .modal-title-left {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-  }
-  .modal-body {
-    font-size: 12px;
-    line-height: 1.5;
-    color: #e1ebf5;
-  }
-  .modal-footer {
-    margin-top: 12px;
-    display: flex;
-    gap: 8px;
-    justify-content: flex-end;
-    flex-wrap: wrap;
-  }
+  .modal-title-left { display: flex; align-items: center; gap: 7px; }
+  .modal-body { font-size: 12px; line-height: 1.5; color: #e1ebf5; }
+  .modal-footer { margin-top: 12px; display: flex; gap: 8px; justify-content: flex-end; flex-wrap: wrap; }
 
-  /* 表格与改造项 */
-  .px-table {
-    width: 100%;
-    border-collapse: collapse;
-    font-size: 11px;
-  }
-  .px-table th, .px-table td {
-    border: 2px solid var(--outline);
-    padding: 5px 4px;
-    text-align: center;
-  }
-  .px-table th {
-    background: #101720;
-    color: var(--gold);
-  }
+  .px-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+  .px-table th, .px-table td { border: 2px solid var(--outline); padding: 4px 3px; text-align: center; }
+  .px-table th { background: #101720; color: var(--gold); }
   .px-table tr:nth-child(even) { background: rgba(0,0,0,0.22); }
 
   .die-mod-item {
@@ -1138,38 +953,25 @@
     align-items: center;
     justify-content: space-between;
     gap: 8px;
-    padding: 7px 8px;
+    padding: 6px 8px;
     background: #111922;
     border: 2px solid var(--outline);
     margin-bottom: 6px;
   }
-  .die-mod-faces {
-    display: flex;
-    gap: 4px;
-    margin-top: 4px;
-  }
+  .die-mod-faces { display: flex; gap: 4px; margin-top: 4px; }
   .face-pip {
-    width: 22px;
-    height: 22px;
+    width: 21px;
+    height: 21px;
     display: flex;
     align-items: center;
     justify-content: center;
     background: #273849;
     border: 2px solid var(--outline);
-    font-size: 12px;
+    font-size: 11px;
     font-weight: 900;
   }
-  .face-pip.modded {
-    background: #4d3a10;
-    border-color: var(--gold);
-    color: var(--gold);
-  }
-  .pip-selector {
-    display: flex;
-    gap: 6px;
-    justify-content: center;
-    margin: 8px 0 10px;
-  }
+  .face-pip.modded { background: #4d3a10; border-color: var(--gold); color: var(--gold); }
+  .pip-selector { display: flex; gap: 6px; justify-content: center; margin: 8px 0 10px; }
   .pip-opt {
     width: 34px;
     height: 34px;
@@ -1182,11 +984,7 @@
     box-shadow: 0 3px 0 #000;
     cursor: pointer;
   }
-  .pip-opt.active {
-    background: var(--gold);
-    color: #000;
-    border-color: #fff;
-  }
+  .pip-opt.active { background: var(--gold); color: #000; border-color: #fff; }
 
   .clear-row {
     display: flex;
@@ -1205,7 +1003,6 @@
     font-weight: 900;
     color: var(--gold);
   }
-
   .codex-item {
     display: flex;
     align-items: center;
@@ -1249,9 +1046,9 @@
   }
   @keyframes dieSlam {
     0%   { transform: translateY(-10px) scale(1) rotate(0deg); }
-    35%  { transform: translateY(-24px) scale(1.24) rotate(-9deg); }
-    75%  { transform: translateY(-18px) scale(1.12) rotate(5deg); }
-    100% { transform: translateY(-16px) scale(1.1) rotate(0deg); }
+    35%  { transform: translateY(-22px) scale(1.22) rotate(-9deg); }
+    75%  { transform: translateY(-16px) scale(1.12) rotate(5deg); }
+    100% { transform: translateY(-14px) scale(1.08) rotate(0deg); }
   }
   @keyframes diceJitter {
     0%   { transform: translate(-2px, 1px) rotate(-6deg); }
@@ -1270,23 +1067,21 @@
     50% { filter: brightness(1.22); }
   }
   @keyframes shakeSm {
-    0%   { transform: translate(0, 0); }
-    33%  { transform: translate(-3px, 2px); }
-    66%  { transform: translate(3px, -2px); }
+    0% { transform: translate(0, 0); }
+    33% { transform: translate(-3px, 2px); }
+    66% { transform: translate(3px, -2px); }
     100% { transform: translate(0, 0); }
   }
   @keyframes shakeLg {
-    0%   { transform: translate(0, 0); }
-    20%  { transform: translate(-6px, 4px) rotate(-0.4deg); }
-    40%  { transform: translate(6px, -4px) rotate(0.4deg); }
-    60%  { transform: translate(-4px, -3px); }
-    80%  { transform: translate(4px, 3px); }
+    0% { transform: translate(0, 0); }
+    20% { transform: translate(-6px, 4px) rotate(-0.4deg); }
+    40% { transform: translate(6px, -4px) rotate(0.4deg); }
+    60% { transform: translate(-4px, -3px); }
+    80% { transform: translate(4px, 3px); }
     100% { transform: translate(0, 0); }
   }
 
-  /* =========================
-     移动端全屏、安全区与小屏自适应
-  ========================= */
+  /* 移动端全屏与安全区适配 */
   @media (max-width: 480px) {
     #app {
       width: 100vw;
@@ -1298,44 +1093,38 @@
       box-shadow: none;
     }
     #title-screen {
-      padding-top: max(26px, calc(env(safe-area-inset-top) + 14px));
-      padding-bottom: max(20px, calc(env(safe-area-inset-bottom) + 12px));
+      padding-top: max(22px, calc(env(safe-area-inset-top) + 12px));
+      padding-bottom: max(18px, calc(env(safe-area-inset-bottom) + 10px));
     }
-    .top-safe {
-      padding-top: max(7px, calc(env(safe-area-inset-top) + 4px));
-    }
-    .main-stage {
-      padding-bottom: max(10px, calc(env(safe-area-inset-bottom) + 8px));
-    }
+    .top-safe { padding-top: max(6px, calc(env(safe-area-inset-top) + 4px)); }
+    .main-stage { padding-bottom: max(9px, calc(env(safe-area-inset-bottom) + 8px)); }
   }
 
-  /* 针对矮屏手机或带浏览器双工具栏时的紧凑布局，防止底部裁切 */
-  @media (max-height: 730px) {
-    #title-screen {
-      padding: 18px 18px 14px;
-    }
+  /* 矮屏紧凑适配 */
+  @media (max-height: 740px) {
+    #title-screen { padding: 16px 18px 14px; }
     .title-char { font-size: 36px; }
-    .hero-stage { height: 150px; }
-    .hero-cards-fan { height: 120px; }
-    #hero-die-canvas { width: 80px; height: 80px; }
-    .title-start-btn { padding: 12px 14px; font-size: 18px; }
+    .hero-stage { height: 142px; }
+    .hero-cards-fan { height: 112px; }
+    #hero-die-canvas { width: 78px; height: 78px; }
+    .title-start-btn { padding: 11px 14px; font-size: 17px; }
+    .title-resume-btn { padding: 10px 12px; font-size: 15px; }
 
-    .hud { margin: 5px 10px 4px; padding: 6px 9px; }
-    .score-line { margin-top: 4px; }
-    .score-cur { font-size: 19px; }
-    .badge-section { margin: 0 10px 4px; padding: 5px 7px 6px; }
-    .badge-art-frame { width: 32px; height: 32px; }
-    .badge-art-frame img { width: 24px; height: 24px; }
-    .formula-board { padding: 6px 9px 7px; }
-    .hand-title { margin-bottom: 5px; font-size: 14px; }
-    .calc-box { padding: 5px 5px; font-size: 21px; }
-    .score-burst { margin-top: 5px; font-size: 12px; }
-    .dice-arena { padding: 6px 4px 6px; }
-    .dice-hint { margin-bottom: 8px; }
-    .big-btn { padding: 9px 6px; font-size: 15px; }
+    .hud { margin: 4px 10px 4px; padding: 5px 9px; }
+    .score-cur { font-size: 18px; }
+    .badge-section { margin: 0 10px 4px; padding: 4px 7px 5px; }
+    .badge-art-frame { width: 30px; height: 30px; }
+    .badge-art-frame img { width: 22px; height: 22px; }
+    .formula-board { padding: 5px 9px 6px; }
+    .hand-title { margin-bottom: 4px; font-size: 13px; }
+    .calc-box { padding: 4px 5px; font-size: 20px; }
+    .score-burst { margin-top: 4px; font-size: 11px; }
+    .dice-hint { margin-bottom: 6px; }
+    .dice-rows-wrap { gap: 8px; }
+    .die-wrap { width: 56px; }
+    .dice-row-line.row-4 .die-wrap { width: 52px; }
+    .big-btn { padding: 8px 6px; font-size: 15px; }
     .sub-bar { padding: 4px 8px; }
-    .shop-card { min-height: 102px; padding: 6px; }
-    .shop-card-desc { margin: 4px 0; font-size: 10px; }
   }
 </style>
 </head>
@@ -1347,7 +1136,7 @@
 
   <!-- 初始主界面 -->
   <div id="title-screen">
-    <div class="title-badge-pill">VER 0.3.1 MOBILE READY</div>
+    <div class="title-badge-pill">VER 0.4 · 18-STAGE EDITION</div>
 
     <div class="title-logo-wrap">
       <div class="title-letters">
@@ -1360,13 +1149,13 @@
         <span class="title-char gold-ch" style="--i:6">O</span>
         <span class="title-char gold-ch" style="--i:7">P</span>
       </div>
-      <div class="title-sub">像素骰子肉鸽构筑</div>
+      <div class="title-sub">6-7 骰子肉鸽构筑 · 决战 6-3</div>
     </div>
 
     <div class="hero-stage">
       <div class="hero-cards-fan">
         <div class="hero-deco-card left" id="hero-card-left"></div>
-        <div class="hero-die-wrap" id="hero-die-btn" title="点击掷骰">
+        <div class="hero-die-wrap" id="hero-die-btn" title="点击试掷">
           <canvas id="hero-die-canvas"></canvas>
         </div>
         <div class="hero-deco-card right" id="hero-card-right"></div>
@@ -1381,20 +1170,24 @@
       </div>
       <div style="width:2px;height:26px;background:#2a3c4f;"></div>
       <div class="rec-item">
-        <span class="rec-label">历史通关次数</span>
+        <span class="rec-label">6-3 通关次数</span>
         <span class="rec-val" id="rec-wins">0</span>
       </div>
     </div>
 
     <div class="title-menu">
+      <button class="px-btn btn-green title-resume-btn px-btn-row" id="btn-resume-game">
+        <span id="icon-resume-slot"></span>
+        <span id="resume-label">继续上次进度</span>
+      </button>
       <button class="px-btn btn-red title-start-btn px-btn-row" id="btn-start-game">
         <span id="icon-start-slot"></span>
-        <span>开始游戏</span>
+        <span>开始新局</span>
       </button>
       <div class="title-sub-btns">
         <button class="px-btn btn-blue title-sec-btn px-btn-row" id="btn-title-codex">
           <span id="icon-codex-slot"></span>
-          <span>徽章图鉴</span>
+          <span>图鉴 (20徽章)</span>
         </button>
         <button class="px-btn btn-dark title-sec-btn px-btn-row" id="btn-title-rules">
           <span id="icon-rules-slot"></span>
@@ -1403,7 +1196,7 @@
       </div>
     </div>
 
-    <div class="title-footer">16x16 PIXEL SPRITES · 8 RANDOM BOSSES</div>
+    <div class="title-footer">20 BADGES · 7 DICE TYPES · 9 BOSSES</div>
   </div>
 
   <!-- 游戏主界面 -->
@@ -1430,12 +1223,13 @@
       </div>
       <div class="score-line">
         <div>当前: <span class="score-cur" id="hud-score">0</span></div>
-        <div class="score-target">目标: <span id="hud-target">300</span></div>
+        <div class="score-target">目标: <span id="hud-target">250</span></div>
       </div>
       <div class="progress-wrap">
         <div class="progress-fill" id="hud-progress"></div>
       </div>
       <div class="boss-banner" id="hud-boss"></div>
+      <div class="boss-preview-strip" id="hud-boss-preview"></div>
     </div>
 
     <!-- 徽章槽 -->
@@ -1463,7 +1257,7 @@
 
         <div class="dice-arena">
           <div class="dice-hint" id="dice-hint">绿光 = 计分骰 | 点击骰子悬浮锁仓</div>
-          <div class="dice-row" id="dice-row"></div>
+          <div class="dice-rows-wrap" id="dice-rows-wrap"></div>
         </div>
 
         <div class="controls">
@@ -1481,7 +1275,7 @@
             <div>剩余出手: <span id="hands-left" style="color:var(--gold);font-size:14px;">4</span>/<span id="hands-max">4</span></div>
             <div class="sub-bar-btns">
               <button class="mini-btn" id="btn-hands-table">牌型表</button>
-              <button class="mini-btn" id="btn-dice-info">看骰面</button>
+              <button class="mini-btn" id="btn-dice-info">骰盒(<span id="dice-count-play">6</span>/7)</button>
             </div>
           </div>
         </div>
@@ -1491,16 +1285,26 @@
       <div id="shop-view">
         <div class="shop-header px-panel">
           <div class="shop-title"><span id="icon-shop-title"></span><span>盘后商店</span></div>
-          <button class="px-btn btn-gold px-btn-row" id="btn-refresh" style="padding:5px 10px;font-size:12px;">刷新 (3金)</button>
+          <button class="px-btn btn-gold px-btn-row" id="btn-refresh" style="padding:5px 10px;font-size:12px;">刷新 (2金)</button>
         </div>
 
+        <!-- 3 枚徽章货架 -->
         <div>
           <div class="section-label" style="padding:0 2px;">
-            <span>徽章货架</span><span>上限 5 个</span>
+            <span>徽章货架 (3选)</span><span>槽位上限 5</span>
           </div>
-          <div class="shop-grid" id="shop-badges"></div>
+          <div class="shop-badge-list" id="shop-badges"></div>
         </div>
 
+        <!-- 特殊骰子柜台 -->
+        <div>
+          <div class="section-label" style="padding:0 2px;">
+            <span>特殊骰子柜台</span><span>当前骰盒 <span id="dice-count-shop">6</span>/7 颗</span>
+          </div>
+          <div class="shop-grid" id="shop-dice"></div>
+        </div>
+
+        <!-- 改造消耗品 -->
         <div>
           <div class="section-label" style="padding:0 2px;">
             <span>改造消耗品</span><span>即买即用</span>
@@ -1508,12 +1312,12 @@
           <div class="shop-grid" id="shop-consumables"></div>
         </div>
 
-        <div class="next-preview" id="shop-next-preview">下一关：关卡 1-2</div>
+        <div class="next-preview" id="shop-next-preview">下一关</div>
 
-        <div style="display:flex;gap:8px;margin-top:auto;">
-          <button class="px-btn btn-dark" id="btn-shop-dice" style="padding:10px;font-size:12px;">看骰面</button>
-          <button class="px-btn btn-dark" id="btn-shop-hands" style="padding:10px;font-size:12px;">牌型表</button>
-          <button class="px-btn btn-green px-btn-row" id="btn-next-stage" style="flex:1;padding:11px;font-size:15px;">进入下一关</button>
+        <div style="display:flex;gap:7px;">
+          <button class="px-btn btn-dark" id="btn-shop-dice" style="padding:10px 8px;font-size:11px;">管理骰盒</button>
+          <button class="px-btn btn-dark" id="btn-shop-hands" style="padding:10px 8px;font-size:11px;">牌型表</button>
+          <button class="px-btn btn-green px-btn-row" id="btn-next-stage" style="flex:1;padding:10px;font-size:15px;">进入下一关</button>
         </div>
       </div>
     </div>
@@ -1776,6 +1580,24 @@
       '...KKKK.........',
       '................'
     ],
+    resume: [
+      '..KK.....KK.....',
+      '..KWK....KWK....',
+      '..KWWK...KWWK...',
+      '..KWWWK..KWWWK..',
+      '..KWWWWK.KWWWWK.',
+      '..KWWWWWKWWWWWK.',
+      '..KWWWWWKWWWWWWK',
+      '..KWWWWWKWWWWWK.',
+      '..KWWWWK.KWWWWK.',
+      '..KWWWLLKKWWWLLK',
+      '..KWWLLK..KWWLLK',
+      '..KWLLK....KWLLK',
+      '..KLLK......KLLK',
+      '..KKK........KKK',
+      '................',
+      '................'
+    ],
     speed: [
       '................',
       '.KK.....KK......',
@@ -1809,6 +1631,24 @@
       '.KSSSSSSSSSSSSK.',
       '.KGGGGGGGGGGGGK.',
       '..KKKKKKKKKKKK..',
+      '................',
+      '................'
+    ],
+    eye: [
+      '................',
+      '................',
+      '....KKKKKKKK....',
+      '..KKWWWWWWWWKK..',
+      '.KWWLLCCCCLLWWK.',
+      'KWWLCCKKKKCCLWWK',
+      'KWLCCKKWWKKCCLWL',
+      'KWLCCKKWWKKCCLWL',
+      'KWWLCCKKKKCCLWWK',
+      '.KWWLLUUUUULLWK.',
+      '..KKSSSSSSSSKK..',
+      '....KKKKKKKK....',
+      '................',
+      '................',
       '................',
       '................'
     ],
@@ -2082,6 +1922,96 @@
       '................',
       '................'
     ],
+    big_hand_hunter: [
+      '..KK...KK...KK..',
+      '.KRRK.KRRK.KRRK.',
+      '.KROKKRORKKROK..',
+      '..KOYKKOYKKOYK..',
+      '..KRYKKRYKKRYK..',
+      '...KRYKKRYKKRYK.',
+      '...KWWKKWWKKWWK.',
+      '....KYRKKYRKKYRK',
+      '....KRRKKRRKKRRK',
+      '.....KDRKKDRKKDK',
+      '.....KDDKKDDKKK.',
+      '......KDK.KDK...',
+      '......KK...KK...',
+      '................',
+      '................',
+      '................'
+    ],
+    flow_master: [
+      '................',
+      '.....KKKKKK.....',
+      '...KKWWWWWWKK...',
+      '..KWWCCCCCCUUK..',
+      '.KWWCCKKKKCCUUK.',
+      '.KWCCK....KCUUK.',
+      'KWCCK..KK..KCUUK',
+      'KWCCK.KWWK..KUUK',
+      'KWCCCKWWCCK.KUUK',
+      'KCCUUCCCCUUKUUUK',
+      'KCUUUUUUUUUNNNNK',
+      'KUUUUUUUNNNNNNNK',
+      '.KNNNNNNNNNNNNK.',
+      '..KKKKKKKKKKKK..',
+      '................',
+      '................'
+    ],
+    mat_resonance: [
+      '.....KKKKKK.....',
+      '....KYYYYYYK....',
+      '....KYWWYYAK....',
+      '....KYYYYAAK....',
+      '.....KKAAKK.....',
+      '......KPPK......',
+      '...KKKPPPPKKK...',
+      '..KCCKPPPPKSSK..',
+      '.KCCWKPWWPKSSWK.',
+      '.KCCCKPPPPKSSSK.',
+      '.KCCUKKPPKKSSGK.',
+      '.KCUUUK..KSSGGK.',
+      '..KUUUK..KGGGK..',
+      '...KKK....KKK...',
+      '................',
+      '................'
+    ],
+    battle_hardened: [
+      '.KK..........KK.',
+      'KWWK........KWWK',
+      'KWLWK......KWLWK',
+      '.KWLWK....KWLWK.',
+      '..KWLWK..KWLWK..',
+      '...KWLWKKWLWK...',
+      '....KWLWWLWK....',
+      '.....KSSSSK.....',
+      '....KSLWWLSK....',
+      '...KSLK..KLSK...',
+      '.KKYYK....KYYKK.',
+      'KYYAAK....KAAYYK',
+      '.KKBBK....KBBKK.',
+      '..KBBK....KBBK..',
+      '..KRRK....KRRK..',
+      '...KK......KK...'
+    ],
+    dice_vip: [
+      '................',
+      '................',
+      '.KKKKKKKKKKKKKK.',
+      'KYYYYYYYYYYYYYYK',
+      'KYWWYYYYYYYYAAYK',
+      'KYWYYKRRRRKYYAAK',
+      'KYYYYKRWWKRYYAAK',
+      'KKYYYKRWWKRYYYKK',
+      '.KYYYKRRRRKYYAK.',
+      'KKYYYYKKKKYYYAKK',
+      'KYYYYYYYYYYYYAAK',
+      'KYYAAAAAAAAAAABK',
+      'KBBBBBBBBBBBBBBK',
+      '.KKKKKKKKKKKKKK.',
+      '................',
+      '................'
+    ],
     upgrade: [
       '.......KK.......',
       '......KYYK......',
@@ -2225,9 +2155,7 @@
       this.imgData = this.ctx.createImageData(this.w, this.h);
       this.loop();
     },
-    setTheme(name) {
-      if (this.themes[name]) this.theme = name;
-    },
+    setTheme(name) { if (this.themes[name]) this.theme = name; },
     loop() {
       this.t += 0.018;
       const pal = this.themes[this.theme];
@@ -2271,9 +2199,7 @@
       this.resize();
       window.addEventListener('resize', () => this.resize());
       window.addEventListener('orientationchange', () => setTimeout(() => this.resize(), 120));
-      if (window.visualViewport) {
-        window.visualViewport.addEventListener('resize', () => this.resize());
-      }
+      if (window.visualViewport) window.visualViewport.addEventListener('resize', () => this.resize());
       this.tick();
     },
     resize() {
@@ -2291,8 +2217,7 @@
         const ang = Math.random() * Math.PI * 2;
         const spd = 1.2 + Math.random() * 3.1;
         this.particles.push({
-          x: cx,
-          y: cy,
+          x: cx, y: cy,
           vx: Math.cos(ang) * spd,
           vy: Math.sin(ang) * spd - 1.5,
           size: Math.random() < 0.45 ? 2 : 3,
@@ -2313,14 +2238,8 @@
       ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
       for (let i = this.particles.length - 1; i >= 0; i--) {
         const p = this.particles[i];
-        p.x += p.vx;
-        p.y += p.vy;
-        p.vy += 0.14;
-        p.life -= 1;
-        if (p.life <= 0) {
-          this.particles.splice(i, 1);
-          continue;
-        }
+        p.x += p.vx; p.y += p.vy; p.vy += 0.14; p.life -= 1;
+        if (p.life <= 0) { this.particles.splice(i, 1); continue; }
         ctx.fillStyle = '#090c11';
         ctx.fillRect(Math.floor(p.x) - 1, Math.floor(p.y) - 1, p.size + 2, p.size + 2);
         ctx.fillStyle = p.color;
@@ -2331,7 +2250,7 @@
   };
 
   /* ===================================================
-     4. 8-BIT 重击音效引擎（区分加分 / 乘区重锤 / 结算爆发）
+     4. 8-BIT 音效引擎（含 iOS 首触解锁）
   =================================================== */
   const Sound = {
     ctx: null,
@@ -2341,9 +2260,7 @@
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         if (AudioCtx) this.ctx = new AudioCtx();
       }
-      if (this.ctx && this.ctx.state === 'suspended') {
-        this.ctx.resume().catch(() => {});
-      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
     },
     unlockIOS() {
       this.init();
@@ -2373,38 +2290,33 @@
       osc.start(now);
       osc.stop(now + duration);
     },
-    click(high = false) {
-      this.tone(high ? 680 : 420, 0.045, 'square', 0.06);
-    },
+    click(high = false) { this.tone(high ? 680 : 420, 0.045, 'square', 0.06); },
     roll() {
-      for (let i = 0; i < 4; i++) {
-        setTimeout(() => this.tone(170 + Math.random() * 250, 0.045, 'triangle', 0.07), i * 48);
-      }
+      for (let i = 0; i < 4; i++) setTimeout(() => this.tone(170 + Math.random() * 250, 0.045, 'triangle', 0.07), i * 48);
     },
-    // 普通加分递增音阶 + 轻微底鼓
     step(index) {
       const scale = [523.25, 587.33, 659.25, 698.46, 783.99, 880.00, 987.77, 1046.5, 1174.66, 1318.51, 1567.98, 1760];
       const f = scale[Math.min(index, scale.length - 1)];
       this.tone(f, 0.13, 'square', 0.075);
       this.tone(130, 0.06, 'triangle', 0.06, 70);
     },
-    // 乘区 (xMult) 专属重击震撼音效
     xMultHit(index) {
       const scale = [587.33, 659.25, 783.99, 880.00, 1046.5, 1174.66, 1318.51, 1567.98];
       const f = scale[Math.min(index, scale.length - 1)];
-      this.tone(150, 0.16, 'sawtooth', 0.11, 55);   // 低频重击
-      this.tone(f, 0.16, 'square', 0.085);          // 主音
-      setTimeout(() => this.tone(f * 1.5, 0.14, 'square', 0.065), 45); // 五度泛音
+      this.tone(150, 0.16, 'sawtooth', 0.11, 55);
+      this.tone(f, 0.16, 'square', 0.085);
+      setTimeout(() => this.tone(f * 1.5, 0.14, 'square', 0.065), 45);
     },
-    // 最终总分爆发和弦
     boom(isBig = false) {
       this.tone(140, 0.24, 'sawtooth', 0.12, 48);
       this.tone(523.25, 0.16, 'square', 0.075);
       setTimeout(() => this.tone(659.25, 0.16, 'square', 0.075), 55);
       setTimeout(() => this.tone(783.99, 0.18, 'square', 0.075), 110);
-      if (isBig) {
-        setTimeout(() => this.tone(1046.5, 0.26, 'square', 0.085), 165);
-      }
+      if (isBig) setTimeout(() => this.tone(1046.5, 0.26, 'square', 0.085), 165);
+    },
+    buzz() {
+      this.tone(160, 0.22, 'sawtooth', 0.1, 110);
+      setTimeout(() => this.tone(130, 0.25, 'sawtooth', 0.1, 90), 120);
     },
     coin() {
       this.tone(987.77, 0.07, 'square', 0.075);
@@ -2414,62 +2326,20 @@
       this.tone(950, 0.1, 'sawtooth', 0.085, 130);
       setTimeout(() => this.tone(620, 0.12, 'sawtooth', 0.075, 80), 45);
     },
-    win() {
-      [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => this.tone(f, 0.15, 'square', 0.075), i * 85));
-    },
-    lose() {
-      [392, 349, 311, 261].forEach((f, i) => setTimeout(() => this.tone(f, 0.2, 'sawtooth', 0.075), i * 130));
-    }
+    win() { [523, 659, 784, 1046, 1318].forEach((f, i) => setTimeout(() => this.tone(f, 0.15, 'square', 0.075), i * 85)); },
+    lose() { [392, 349, 311, 261].forEach((f, i) => setTimeout(() => this.tone(f, 0.2, 'sawtooth', 0.075), i * 130)); }
   };
 
   /* ===================================================
      5. 1:1 正方形卡牌微景深像素骰子渲染器 (26x26)
-     平面正方牌面 + 内嵌2px微立体边缘，完全消除长方形变形
   =================================================== */
   const MATERIALS = {
-    normal: {
-      name: '普通',
-      face: '#f8f4ea',
-      hi: '#ffffff',
-      bevel: '#dfd7c5',
-      lip: '#b0a695',
-      pip: '#1c2530',
-      pipRed: '#e83b3b',
-      desc: '无特殊材质效果'
-    },
-    gold: {
-      name: '黄金',
-      face: '#ffd32a',
-      hi: '#fff6b0',
-      bevel: '#e0a200',
-      lip: '#a66600',
-      pip: '#472800',
-      pipRed: '#472800',
-      desc: '参与计分时，立刻获得 +2 金币'
-    },
-    glass: {
-      name: '玻璃',
-      face: '#84f3ff',
-      hi: '#e6fcff',
-      bevel: '#4cd2e8',
-      lip: '#238ba8',
-      pip: '#083a4d',
-      pipRed: '#083a4d',
-      desc: '参与计分时倍率 ×2；结算后 25% 概率碎裂变回普通'
-    },
-    steel: {
-      name: '钢铁',
-      face: '#b8c3cf',
-      hi: '#edf3fa',
-      bevel: '#8694a3',
-      lip: '#52606e',
-      pip: '#151c24',
-      pipRed: '#151c24',
-      desc: '未参与计分(场边)时，提供倍率 ×1.5'
-    }
+    normal: { name: '普通', face: '#f8f4ea', hi: '#ffffff', bevel: '#dfd7c5', lip: '#b0a695', pip: '#1c2530', pipRed: '#e83b3b', desc: '无特殊材质效果' },
+    gold:   { name: '黄金', face: '#ffd32a', hi: '#fff6b0', bevel: '#e0a200', lip: '#a66600', pip: '#472800', pipRed: '#472800', desc: '参与计分时，立刻获得 +2 金币' },
+    glass:  { name: '玻璃', face: '#84f3ff', hi: '#e6fcff', bevel: '#4cd2e8', lip: '#238ba8', pip: '#083a4d', pipRed: '#083a4d', desc: '参与计分时倍率 ×2；结算后 25% 概率碎裂变回普通' },
+    steel:  { name: '钢铁', face: '#b8c3cf', hi: '#edf3fa', bevel: '#8694a3', lip: '#52606e', pip: '#151c24', pipRed: '#151c24', desc: '未参与计分(场边)时，提供倍率 ×1.5' }
   };
 
-  // 严格居中的正方形顶面点数坐标 (26x26, 牌面主体 x:2..23, y:2..21)
   const PIP_SQ = {
     1: [[13, 12]],
     2: [[7, 6], [19, 18]],
@@ -2488,19 +2358,16 @@
 
     const m = MATERIALS[material] || MATERIALS.normal;
 
-    // 1. 严格 1:1 像素圆角黑描边
     ctx.fillStyle = '#090c11';
     ctx.fillRect(2, 0, 22, 26);
     ctx.fillRect(0, 2, 26, 22);
     ctx.fillRect(1, 1, 24, 24);
 
-    // 2. 牌面主体 (22x22 正方区域)
     ctx.fillStyle = m.face;
     ctx.fillRect(2, 2, 22, 22);
     ctx.fillRect(3, 1, 20, 24);
     ctx.fillRect(1, 3, 24, 20);
 
-    // 3. 微妙卡牌景深：顶部/左侧亮边 + 底部仅 2px 厚边（保持整体视觉正方）
     ctx.fillStyle = m.hi;
     ctx.fillRect(3, 1, 20, 2);
     ctx.fillRect(1, 3, 2, 18);
@@ -2512,7 +2379,6 @@
     ctx.fillStyle = m.lip;
     ctx.fillRect(2, 23, 22, 2);
 
-    // 4. 材质光影纹理
     if (material === 'glass') {
       ctx.fillStyle = 'rgba(255,255,255,0.72)';
       ctx.fillRect(3, 3, 5, 2);
@@ -2534,7 +2400,6 @@
       });
     }
 
-    // 5. 精致圆润像素点数（内凹阴影）
     const pips = PIP_SQ[value] || PIP_SQ[1];
     const pipColor = (value === 1 || value === 4) ? m.pipRed : m.pip;
     const isBigOne = value === 1;
@@ -2543,11 +2408,8 @@
       const sz = isBigOne ? 6 : 4;
       const ox = px - Math.floor(sz / 2);
       const oy = py - Math.floor(sz / 2);
-
-      // 下沿微反光
       ctx.fillStyle = m.hi;
       ctx.fillRect(ox + 1, oy + sz, sz - 2, 1);
-      // 点数本体（1点切四角更像圆点）
       ctx.fillStyle = pipColor;
       if (isBigOne) {
         ctx.fillRect(ox + 1, oy, sz - 2, sz);
@@ -2555,64 +2417,95 @@
       } else {
         ctx.fillRect(ox, oy, sz, sz);
       }
-      // 顶部内凹微暗
       ctx.fillStyle = 'rgba(0,0,0,0.32)';
       ctx.fillRect(ox + (isBigOne ? 1 : 0), oy, isBigOne ? sz - 2 : sz, 1);
     });
   }
 
   /* ===================================================
-     6. 游戏静态配置 + 8 个随机 Boss 池
+     6. 核心数值表：10 牌型(去散牌) / 18 关 / 9 Boss / 20 徽章 / 7 特殊骰
   =================================================== */
   const HAND_DEFS = [
-    { id: 'five',   name: '五条', baseChips: 150, baseMult: 10, upChips: 80, upMult: 6, desc: '5颗点数完全相同（全5颗计分）' },
-    { id: 'four',   name: '四条', baseChips: 100, baseMult: 7,  upChips: 55, upMult: 4, desc: '4颗点数相同（这4颗计分）' },
-    { id: 'l_str',  name: '大顺', baseChips: 85,  baseMult: 6,  upChips: 50, upMult: 4, desc: '5颗连续点数（全5颗计分）' },
-    { id: 'full',   name: '葫芦', baseChips: 70,  baseMult: 5,  upChips: 40, upMult: 3, desc: '三条+一对（全5颗计分）' },
-    { id: 's_str',  name: '小顺', baseChips: 60,  baseMult: 4,  upChips: 35, upMult: 3, desc: '4颗连续点数（这4颗计分）' },
-    { id: 'three',  name: '三条', baseChips: 45,  baseMult: 3,  upChips: 30, upMult: 2, desc: '3颗点数相同（这3颗计分）' },
-    { id: 'twopair',name: '两对', baseChips: 35,  baseMult: 3,  upChips: 25, upMult: 2, desc: '2组不同对子（这4颗计分）' },
-    { id: 'pair',   name: '一对', baseChips: 20,  baseMult: 2,  upChips: 20, upMult: 1, desc: '2颗点数相同（这2颗计分）' },
-    { id: 'high',   name: '散牌', baseChips: 10,  baseMult: 1,  upChips: 15, upMult: 1, desc: '无组合（最大1颗计分）' }
+    { id: 'six',       name: '六条',   baseChips: 220, baseMult: 14, upChips: 100, upMult: 8, desc: '6颗点数完全相同（6颗计分）' },
+    { id: 'five',      name: '五条',   baseChips: 160, baseMult: 10, upChips: 80,  upMult: 6, desc: '5颗点数完全相同（这5颗计分）' },
+    { id: 'super_str', name: '通天顺', baseChips: 130, baseMult: 9,  upChips: 65,  upMult: 5, desc: '1-2-3-4-5-6 全齐（6颗计分）' },
+    { id: 'four',      name: '四条',   baseChips: 110, baseMult: 7,  upChips: 55,  upMult: 4, desc: '4颗点数相同（这4颗计分）' },
+    { id: 'l_str',     name: '大顺',   baseChips: 95,  baseMult: 6,  upChips: 50,  upMult: 4, desc: '5颗连续点数（这5颗计分）' },
+    { id: 'full',      name: '葫芦',   baseChips: 80,  baseMult: 5,  upChips: 40,  upMult: 3, desc: '三条+一对（这5颗计分）' },
+    { id: 's_str',     name: '小顺',   baseChips: 65,  baseMult: 4,  upChips: 35,  upMult: 3, desc: '4颗连续点数（这4颗计分）' },
+    { id: 'three',     name: '三条',   baseChips: 50,  baseMult: 3,  upChips: 30,  upMult: 2, desc: '3颗点数相同（这3颗计分）' },
+    { id: 'twopair',   name: '两对',   baseChips: 40,  baseMult: 3,  upChips: 25,  upMult: 2, desc: '2组不同对子（这4颗计分）' },
+    { id: 'pair',      name: '一对',   baseChips: 25,  baseMult: 2,  upChips: 20,  upMult: 1, desc: '2颗点数相同（保底牌型，这2颗计分）' }
   ];
 
+  // 6 大关 × 3 小关 = 18 关（6-3 决战 100,000）
   const STAGE_DEFS = [
-    { label: '1-1', target: 300,   reward: 4,  isBoss: false },
-    { label: '1-2', target: 750,   reward: 5,  isBoss: false },
-    { label: '1-3', target: 1600,  reward: 7,  isBoss: true  },
-    { label: '2-1', target: 3800,  reward: 5,  isBoss: false },
-    { label: '2-2', target: 8500,  reward: 6,  isBoss: false },
-    { label: '2-3', target: 18000, reward: 10, isBoss: true  }
+    { label: '1-1', target: 250,    reward: 3,  isBoss: false },
+    { label: '1-2', target: 400,    reward: 4,  isBoss: false },
+    { label: '1-3', target: 600,    reward: 5,  isBoss: true  },
+    { label: '2-1', target: 900,    reward: 4,  isBoss: false },
+    { label: '2-2', target: 1350,   reward: 5,  isBoss: false },
+    { label: '2-3', target: 1800,   reward: 6,  isBoss: true  },
+    { label: '3-1', target: 2600,   reward: 4,  isBoss: false },
+    { label: '3-2', target: 3900,   reward: 5,  isBoss: false },
+    { label: '3-3', target: 5200,   reward: 7,  isBoss: true  },
+    { label: '4-1', target: 7500,   reward: 5,  isBoss: false },
+    { label: '4-2', target: 11000,  reward: 6,  isBoss: false },
+    { label: '4-3', target: 15000,  reward: 8,  isBoss: true  },
+    { label: '5-1', target: 20000,  reward: 5,  isBoss: false },
+    { label: '5-2', target: 30000,  reward: 6,  isBoss: false },
+    { label: '5-3', target: 40000,  reward: 9,  isBoss: true  },
+    { label: '6-1', target: 55000,  reward: 6,  isBoss: false },
+    { label: '6-2', target: 78000,  reward: 7,  isBoss: false },
+    { label: '6-3', target: 100000, reward: 12, isBoss: true  }
   ];
 
-  // 扩充至 8 个各具特色的 Boss，每局真随机洗牌抽取，不重复
+  // 9 个公平随机 Boss（移除奇偶全禁）
   const BOSS_POOL = [
     { id: 'freeze',     name: '手气冻结', desc: '本关每次出手的重掷次数上限固定为 1 次' },
-    { id: 'no_even',    name: '偶数禁令', desc: '偶数点数(2/4/6)不给基础分，不触发材质与单骰徽章' },
-    { id: 'no_odd',     name: '奇数禁令', desc: '奇数点数(1/3/5)不给基础分，不触发材质与单骰徽章' },
     { id: 'reroll_tax', name: '重掷税',   desc: '每次重掷立刻扣除 1 金币；金币为 0 时无法重掷' },
     { id: 'strict',     name: '严苛验收', desc: '本关出手机会减少为 3 次（正常为 4 次）' },
-    { id: 'ban_six',    name: '六点封锁', desc: '所有 6 点骰子被封印（不计分、不触发材质与单骰徽章）' },
     { id: 'rust_lock',  name: '生锈暗锁', desc: '每手开盘随机锈锁 1 颗骰子，本手无法解锁或重掷' },
-    { id: 'high_wall',  name: '高压壁垒', desc: '本关目标分数额外提升 25%（过关额外奖 +3 金币）' }
+    { id: 'high_wall',  name: '高压壁垒', desc: '本关目标分数额外提升 25%（过关额外奖 +3 金币）' },
+    { id: 'ban_single', name: '单点封印', desc: '本关仅封印随机 1 个点数（不计分、不触发材质与单骰徽章）' },
+    { id: 'slow_start', name: '慢热开局', desc: '本关第 1 次出手的最终得分减半' },
+    { id: 'hand_tax',   name: '牌型减税', desc: '本关牌型基础分降低 30%（骰子与徽章加分照常）' },
+    { id: 'no_repeat',  name: '禁止复读', desc: '不能连续两手打出相同牌型，否则第 2 手得分为 0' }
   ];
 
+  // 商店特殊骰子柜台（7 种特化骰子）
+  const SPECIAL_DICE_POOL = [
+    { id: 'odd_die',   name: '单数骰', faces: [1,1,3,3,5,5], material: 'normal', price: 5, desc: '全奇数面，极速配合单数流与葫芦/四条' },
+    { id: 'even_die',  name: '双数骰', faces: [2,2,4,4,6,6], material: 'normal', price: 5, desc: '全偶数面，轻松触发双数信徒与六六大顺' },
+    { id: 'high_die',  name: '大点骰', faces: [4,4,5,5,6,6], material: 'normal', price: 6, desc: '只出 4/5/6 大点数，疯狂凑大牌与 6 点' },
+    { id: 'str_die',   name: '连顺骰', faces: [2,3,4,5,3,4], material: 'normal', price: 5, desc: '补齐中段关键点数，大幅提升顺子成牌率' },
+    { id: 'gold_die',  name: '重金骰', faces: [1,2,3,4,5,6], material: 'gold',   price: 6, desc: '黄金材质：参与计分立刻赚 +2 金币' },
+    { id: 'steel_die', name: '钢盾骰', faces: [1,1,2,2,3,3], material: 'steel',  price: 6, desc: '低点数钢铁材质：留在场边稳定 ×1.5 倍率' },
+    { id: 'crit_die',  name: '暴击骰', faces: [4,5,5,6,6,6], material: 'glass',  price: 7, desc: '高 6 点玻璃材质：计分倍率 ×2（25%碎裂）' }
+  ];
+
+  // 20 枚徽章
   const BADGE_DEFS = [
-    { id: 'odd_fan',      name: '单数信徒', sprite: 'odd_fan',      rarity: 'common', price: 4, desc: '每颗参与计分的奇数骰(1/3/5)，基础分 +25' },
-    { id: 'even_fan',     name: '双数信徒', sprite: 'even_fan',     rarity: 'common', price: 4, desc: '每颗参与计分的偶数骰(2/4/6)，基础分 +25' },
-    { id: 'big_six',      name: '大点偏好', sprite: 'big_six',      rarity: 'common', price: 4, desc: '计分牌型包含至少 1 颗有效 6 点时，基础分 +80' },
-    { id: 'straight_ride',name: '顺风车',   sprite: 'straight_ride',rarity: 'rare',   price: 6, desc: '打出小顺或大顺时，基础分 +150' },
-    { id: 'steady',       name: '稳健派',   sprite: 'steady',       rarity: 'common', price: 4, desc: '无条件提供 +5 倍率' },
-    { id: 'pair_mult',    name: '成双成对', sprite: 'pair_mult',    rarity: 'common', price: 4, desc: '打出含对子的牌型(一对/两对/葫芦)时，+8 倍率' },
-    { id: 'last_stand',   name: '孤注一掷', sprite: 'last_stand',   rarity: 'rare',   price: 6, desc: '若为本关最后一次出手，+20 倍率' },
-    { id: 'snowball',     name: '滚雪球',   sprite: 'snowball',     rarity: 'rare',   price: 6, desc: '每用掉 1 次重掷，本徽章永久 +1 倍率（跨关保留）' },
-    { id: 'saver',        name: '小额储蓄', sprite: 'saver',        rarity: 'rare',   price: 6, desc: '当前每持有 2 金币，提供 +1 倍率（上限 +25）' },
-    { id: 'one_shot',     name: '一发入魂', sprite: 'one_shot',     rarity: 'epic',   price: 8, desc: '本次出手未使用任何重掷直接计分，倍率 ×2.5' },
-    { id: 'reroll_reaper',name: '重掷收割', sprite: 'reroll_reaper',rarity: 'epic',   price: 8, desc: '本次出手恰好耗尽所有重掷次数时，倍率 ×2' },
-    { id: 'minimalist',   name: '极简美学', sprite: 'minimalist',   rarity: 'epic',   price: 8, desc: '每有 1 颗未参与计分的场边骰，提供倍率 ×1.3' },
-    { id: 'six_grow',     name: '六六大顺', sprite: 'six_grow',     rarity: 'epic',   price: 8, desc: '每计分 1 颗有效 6 点，永久 +0.15 乘区（初始 ×1.0）' },
-    { id: 'frugal',       name: '精打细算', sprite: 'frugal',       rarity: 'common', price: 4, desc: '每过一关，额外获得 +4 金币' },
-    { id: 'wrap_bound',   name: '模糊边界', sprite: 'wrap_bound',   rarity: 'rare',   price: 6, desc: '1与6可首尾相连成顺子，且每回合重掷次数 +1' }
+    { id: 'odd_fan',         name: '单数信徒', sprite: 'odd_fan',         rarity: 'common', price: 4, desc: '每颗参与计分的奇数骰(1/3/5)，基础分 +25' },
+    { id: 'even_fan',        name: '双数信徒', sprite: 'even_fan',        rarity: 'common', price: 4, desc: '每颗参与计分的偶数骰(2/4/6)，基础分 +25' },
+    { id: 'big_six',         name: '大点偏好', sprite: 'big_six',         rarity: 'common', price: 4, desc: '计分牌型包含至少 1 颗有效 6 点时，基础分 +80' },
+    { id: 'straight_ride',   name: '顺风车',   sprite: 'straight_ride',   rarity: 'rare',   price: 6, desc: '打出小顺、大顺或通天顺时，基础分 +150' },
+    { id: 'battle_hardened', name: '越战越勇', sprite: 'battle_hardened', rarity: 'rare',   price: 6, desc: '初始 +45 基础分；每通过 1 关，永久额外 +45 基础分' },
+    { id: 'steady',          name: '稳健派',   sprite: 'steady',          rarity: 'common', price: 4, desc: '无条件提供 +5 倍率' },
+    { id: 'pair_mult',       name: '成双成对', sprite: 'pair_mult',       rarity: 'common', price: 4, desc: '打出含对子的牌型(一对/两对/葫芦)时，+8 倍率' },
+    { id: 'last_stand',      name: '孤注一掷', sprite: 'last_stand',      rarity: 'rare',   price: 6, desc: '若为本关最后一次出手，+20 倍率' },
+    { id: 'snowball',        name: '滚雪球',   sprite: 'snowball',        rarity: 'rare',   price: 6, desc: '每用掉 1 次重掷，本徽章永久 +1 倍率（跨关保留）' },
+    { id: 'saver',           name: '小额储蓄', sprite: 'saver',           rarity: 'rare',   price: 6, desc: '当前每持有 2 金币，提供 +1 倍率（上限 +25）' },
+    { id: 'dice_vip',        name: '骰商贵宾', sprite: 'dice_vip',        rarity: 'rare',   price: 6, desc: '商店刷新费 -1 金(最低1)；每买 1 颗骰子或镀膜，永久 +5 倍率' },
+    { id: 'one_shot',        name: '一发入魂', sprite: 'one_shot',        rarity: 'epic',   price: 8, desc: '本次出手未使用任何重掷直接计分，倍率 ×2.5' },
+    { id: 'reroll_reaper',   name: '重掷收割', sprite: 'reroll_reaper',   rarity: 'epic',   price: 8, desc: '本次出手恰好耗尽所有重掷次数时，倍率 ×2' },
+    { id: 'minimalist',      name: '极简美学', sprite: 'minimalist',      rarity: 'epic',   price: 8, desc: '每有 1 颗未参与计分的场边骰，提供倍率 ×1.25' },
+    { id: 'six_grow',        name: '六六大顺', sprite: 'six_grow',        rarity: 'epic',   price: 8, desc: '每计分 1 颗有效 6 点，永久 +0.15 乘区（初始 ×1.0）' },
+    { id: 'big_hand_hunter', name: '大牌猎手', sprite: 'big_hand_hunter', rarity: 'epic',   price: 8, desc: '打出葫芦、四条、五条或六条时，倍率 ×2.5' },
+    { id: 'flow_master',     name: '顺流而上', sprite: 'flow_master',     rarity: 'epic',   price: 8, desc: '打出小顺、大顺或通天顺时，倍率 ×3' },
+    { id: 'mat_resonance',   name: '材质共鸣', sprite: 'mat_resonance',   rarity: 'epic',   price: 8, desc: '骰盒中每持有 1 颗特殊材质骰(金/玻/钢)，提供倍率 ×1.25' },
+    { id: 'frugal',          name: '精打细算', sprite: 'frugal',          rarity: 'common', price: 4, desc: '每过一关，额外获得 +4 金币' },
+    { id: 'wrap_bound',      name: '模糊边界', sprite: 'wrap_bound',      rarity: 'rare',   price: 6, desc: '1与6可首尾相连成顺子，且每回合重掷次数 +1' }
   ];
 
   const RARITY_LABEL = { common: '普通', rare: '稀有', epic: '史诗' };
@@ -2628,26 +2521,61 @@
   }
 
   /* ===================================================
-     7. 状态管理与真随机 Boss 抽取袋
+     7. 状态管理、本地记录与断点续玩自动存档
   =================================================== */
-  const STORAGE_KEY = 'diceloop_v3_records';
+  const REC_KEY = 'diceloop_v4_records';
+  const SAVE_KEY = 'diceloop_v4_autosave';
+
   function loadRecords() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = localStorage.getItem(REC_KEY);
       if (raw) return JSON.parse(raw);
     } catch (e) {}
     return { bestHand: 0, wins: 0 };
   }
   function saveRecords(rec) {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(rec)); } catch (e) {}
+    try { localStorage.setItem(REC_KEY, JSON.stringify(rec)); } catch (e) {}
+  }
+
+  function saveRunState() {
+    if (!state || state.phase === 'title') return;
+    try {
+      const copy = { ...state, isAnimating: false };
+      localStorage.setItem(SAVE_KEY, JSON.stringify(copy));
+    } catch (e) {}
+  }
+  function loadRunState() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && Array.isArray(parsed.dice) && parsed.dice.length >= 6) return parsed;
+    } catch (e) {}
+    return null;
+  }
+  function clearRunState() {
+    try { localStorage.removeItem(SAVE_KEY); } catch (e) {}
   }
 
   let records = loadRecords();
   let state = null;
-  let speedMult = 1; // 1x 或 2x 动画速度
+  let speedMult = 1;
   let heroDieVal = 6;
   let heroDieMatIdx = 0;
   const heroMats = ['normal', 'gold', 'glass', 'steel'];
+
+  function makeStandardDie(id) {
+    return {
+      id,
+      name: '标准骰',
+      faces: [1, 2, 3, 4, 5, 6],
+      moddedFlags: [false, false, false, false, false, false],
+      material: 'normal',
+      value: 1,
+      locked: false,
+      rustLocked: false
+    };
+  }
 
   function createInitialState() {
     const handLevels = {};
@@ -2655,101 +2583,113 @@
 
     return {
       stageIndex: 0,
-      endlessBaseTarget: 18000,
       stageScore: 0,
-      gold: 4,
+      gold: 6,
       handsLeft: 4,
       handsMax: 4,
       rerollsLeft: 2,
       rerollsMax: 2,
       rerollsUsedThisHand: 0,
+      lastHandIdInStage: null,
       bossDeck: shuffleArray(BOSS_POOL),
-      bossAssignments: {}, // stageIndex -> bossObj，确保同一关预览与进入一致，跨局真随机
+      anteBosses: {}, // anteIndex (0,1,2...) -> { ...bossObj, bannedPip? }
       currentBoss: null,
-      dice: Array.from({ length: 5 }, (_, i) => ({
-        id: i,
-        faces: [1, 2, 3, 4, 5, 6],
-        moddedFlags: [false, false, false, false, false, false],
-        material: 'normal',
-        value: 1,
-        locked: false,
-        rustLocked: false
-      })),
+      nextDieUid: 6,
+      dice: Array.from({ length: 6 }, (_, i) => makeStandardDie(i)),
       badges: [],
       handLevels,
       phase: 'title',
       isAnimating: false,
-      shop: { refreshCost: 3, badges: [], consumables: [] },
+      shop: { refreshCount: 0, badges: [], dice: [], consumables: [] },
       stats: { bestHand: 0, handsPlayed: 0 }
     };
   }
 
-  function getOrAssignBoss(stageIdx) {
-    if (!state.bossAssignments[stageIdx]) {
-      if (state.bossDeck.length === 0) {
-        state.bossDeck = shuffleArray(BOSS_POOL);
+  function getAnteBoss(anteIdx) {
+    if (!state.anteBosses[anteIdx]) {
+      if (state.bossDeck.length === 0) state.bossDeck = shuffleArray(BOSS_POOL);
+      const picked = { ...state.bossDeck.pop() };
+      if (picked.id === 'ban_single') {
+        picked.bannedPip = 1 + Math.floor(Math.random() * 6);
       }
-      state.bossAssignments[stageIdx] = state.bossDeck.pop();
+      state.anteBosses[anteIdx] = picked;
     }
-    return state.bossAssignments[stageIdx];
+    return state.anteBosses[anteIdx];
   }
 
-  function hasBadge(id) {
-    return state.badges.some(b => b.id === id);
+  function getBossDisplayDesc(boss) {
+    if (!boss) return '';
+    if (boss.id === 'ban_single' && boss.bannedPip) {
+      return `本关封印所有 [${boss.bannedPip}] 点骰子（不计分、不触发材质与单骰徽章）`;
+    }
+    return boss.desc;
   }
 
   function getStageInfo(idx = state.stageIndex) {
-    let label, baseTarget, reward, isBoss;
+    const anteIdx = Math.floor(idx / 3);
+    const subIdx = idx % 3;
+    const isBoss = subIdx === 2;
+
+    let label, baseTarget, reward;
     if (idx < STAGE_DEFS.length) {
       const def = STAGE_DEFS[idx];
       label = def.label;
       baseTarget = def.target;
       reward = def.reward;
-      isBoss = def.isBoss;
     } else {
-      const round = Math.floor(idx / 3) + 1;
-      const sub = (idx % 3) + 1;
-      isBoss = sub === 3;
-      const stepsAhead = idx - state.stageIndex;
-      baseTarget = Math.floor(state.endlessBaseTarget * Math.pow(2.2, stepsAhead));
-      label = `无尽 ${round}-${sub}`;
-      reward = isBoss ? 10 : 6;
+      const endlessStep = idx - STAGE_DEFS.length + 1; // 1 for 7-1, 2 for 7-2...
+      baseTarget = Math.round((100000 * Math.pow(2.2, endlessStep)) / 100) * 100;
+      label = `无尽 ${anteIdx + 1}-${subIdx + 1}`;
+      reward = isBoss ? 12 : (subIdx === 1 ? 8 : 7);
     }
 
-    const boss = isBoss ? getOrAssignBoss(idx) : null;
+    const anteBoss = getAnteBoss(anteIdx);
+    const boss = isBoss ? anteBoss : null;
     let target = baseTarget;
     if (boss && boss.id === 'high_wall') {
       target = Math.round((baseTarget * 1.25) / 50) * 50;
       reward += 3;
     }
-    return { label, target, reward, isBoss, boss };
+    return { label, target, reward, isBoss, boss, anteBoss, anteLabel: `${anteIdx + 1}-3` };
   }
 
-  function getHandStats(handId) {
-    const def = HAND_DEFS.find(h => h.id === handId);
+  function hasBadge(id) { return state.badges.some(b => b.id === id); }
+
+  function getHandStats(handId, applyBossTax = false) {
+    const def = HAND_DEFS.find(h => h.id === handId) || HAND_DEFS[HAND_DEFS.length - 1];
     const lv = state.handLevels[handId] || 1;
-    return {
-      ...def,
-      lv,
-      chips: def.baseChips + (lv - 1) * def.upChips,
-      mult: def.baseMult + (lv - 1) * def.upMult
-    };
+    let chips = def.baseChips + (lv - 1) * def.upChips;
+    const mult = def.baseMult + (lv - 1) * def.upMult;
+    if (applyBossTax && state.currentBoss && state.currentBoss.id === 'hand_tax') {
+      chips = Math.floor(chips * 0.7);
+    }
+    return { ...def, lv, chips, mult };
   }
 
   function isDieBannedByBoss(die) {
     if (!state.currentBoss) return false;
-    const bid = state.currentBoss.id;
-    if (bid === 'no_even' && die.value % 2 === 0) return true;
-    if (bid === 'no_odd' && die.value % 2 === 1) return true;
-    if (bid === 'ban_six' && die.value === 6) return true;
+    if (state.currentBoss.id === 'ban_single' && die.value === state.currentBoss.bannedPip) return true;
     return false;
   }
 
+  function getSpecialMatCount() {
+    return state.dice.filter(d => d.material !== 'normal').length;
+  }
+
+  function getShopRefreshCost() {
+    const base = 2 + (state.shop.refreshCount || 0);
+    return Math.max(1, base - (hasBadge('dice_vip') ? 1 : 0));
+  }
+
   /* ===================================================
-     8. 牌型判定
+     8. 6~7 颗骰子牌型判定逻辑（彻底无散牌）
   =================================================== */
   function evaluateDice(diceArr, allowWrap = false) {
-    const scorePref = d => ({ glass: 3, gold: 2, normal: 1, steel: 0 }[d.material] ?? 1);
+    const scorePref = d => {
+      const banPenalty = isDieBannedByBoss(d) ? -10 : 0;
+      return banPenalty + ({ glass: 3, gold: 2, normal: 1, steel: 0 }[d.material] ?? 1);
+    };
+
     const byVal = {};
     diceArr.forEach((d, idx) => {
       if (!byVal[d.value]) byVal[d.value] = [];
@@ -2761,21 +2701,39 @@
       .map(([v, idxs]) => ({ val: Number(v), idxs, count: idxs.length }))
       .sort((a, b) => b.count - a.count || b.val - a.val);
 
-    if (groups[0].count === 5) return { handId: 'five', scoringIndices: [0, 1, 2, 3, 4] };
-    if (groups[0].count === 4) return { handId: 'four', scoringIndices: [...groups[0].idxs].sort((a, b) => a - b) };
-
+    // 1. 六条
+    if (groups[0].count >= 6) {
+      return { handId: 'six', scoringIndices: groups[0].idxs.slice(0, 6).sort((a, b) => a - b) };
+    }
+    // 2. 五条
+    if (groups[0].count === 5) {
+      return { handId: 'five', scoringIndices: groups[0].idxs.slice(0, 5).sort((a, b) => a - b) };
+    }
+    // 3. 通天顺 (1-2-3-4-5-6)
+    const superPat = [1, 2, 3, 4, 5, 6];
+    if (superPat.every(v => byVal[v] && byVal[v].length > 0)) {
+      return { handId: 'super_str', scoringIndices: superPat.map(v => byVal[v][0]).sort((a, b) => a - b) };
+    }
+    // 4. 四条
+    if (groups[0].count === 4) {
+      return { handId: 'four', scoringIndices: groups[0].idxs.slice(0, 4).sort((a, b) => a - b) };
+    }
+    // 5. 大顺 (5连)
     const largePatterns = [[2, 3, 4, 5, 6], [1, 2, 3, 4, 5]];
     if (allowWrap) largePatterns.push([6, 1, 2, 3, 4], [5, 6, 1, 2, 3], [4, 5, 6, 1, 2], [3, 4, 5, 6, 1]);
     for (const pat of largePatterns) {
       if (pat.every(v => byVal[v] && byVal[v].length > 0)) {
-        return { handId: 'l_str', scoringIndices: [0, 1, 2, 3, 4] };
+        return { handId: 'l_str', scoringIndices: pat.map(v => byVal[v][0]).sort((a, b) => a - b) };
       }
     }
-
-    if (groups[0].count === 3 && groups[1] && groups[1].count === 2) {
-      return { handId: 'full', scoringIndices: [0, 1, 2, 3, 4] };
+    // 6. 葫芦 (3+2)
+    if (groups[0].count === 3 && groups[1] && groups[1].count >= 2) {
+      return {
+        handId: 'full',
+        scoringIndices: [...groups[0].idxs.slice(0, 3), ...groups[1].idxs.slice(0, 2)].sort((a, b) => a - b)
+      };
     }
-
+    // 7. 小顺 (4连)
     const smallPatterns = [[3, 4, 5, 6], [2, 3, 4, 5], [1, 2, 3, 4]];
     if (allowWrap) smallPatterns.push([4, 5, 6, 1], [5, 6, 1, 2], [6, 1, 2, 3]);
     for (const pat of smallPatterns) {
@@ -2783,41 +2741,76 @@
         return { handId: 's_str', scoringIndices: pat.map(v => byVal[v][0]).sort((a, b) => a - b) };
       }
     }
-
-    if (groups[0].count === 3) return { handId: 'three', scoringIndices: [...groups[0].idxs].sort((a, b) => a - b) };
-    if (groups[0].count === 2 && groups[1] && groups[1].count === 2) {
-      return { handId: 'twopair', scoringIndices: [...groups[0].idxs, ...groups[1].idxs].sort((a, b) => a - b) };
+    // 8. 三条
+    if (groups[0].count === 3) {
+      return { handId: 'three', scoringIndices: groups[0].idxs.slice(0, 3).sort((a, b) => a - b) };
     }
-    if (groups[0].count === 2) return { handId: 'pair', scoringIndices: [...groups[0].idxs].sort((a, b) => a - b) };
-    return { handId: 'high', scoringIndices: [groups[0].idxs[0]] };
+    // 9. 两对
+    if (groups[0].count === 2 && groups[1] && groups[1].count === 2) {
+      return {
+        handId: 'twopair',
+        scoringIndices: [...groups[0].idxs.slice(0, 2), ...groups[1].idxs.slice(0, 2)].sort((a, b) => a - b)
+      };
+    }
+    // 10. 一对（6骰抽屉原理保底）
+    return { handId: 'pair', scoringIndices: groups[0].idxs.slice(0, 2).sort((a, b) => a - b) };
   }
 
   /* ===================================================
-     9. 主界面 & 流程控制
+     9. 主界面 & 断点续玩切换
   =================================================== */
   function showTitleScreen() {
-    state.phase = 'title';
+    if (state) state.phase = 'title';
     BgShader.setTheme('title');
     document.getElementById('title-screen').classList.remove('hidden');
     document.getElementById('game-screen').classList.add('hidden');
     document.getElementById('rec-best-hand').textContent = records.bestHand.toLocaleString();
     document.getElementById('rec-wins').textContent = `${records.wins} 次`;
+
+    const saved = loadRunState();
+    const resumeBtn = document.getElementById('btn-resume-game');
+    if (saved) {
+      const anteIdx = Math.floor(saved.stageIndex / 3);
+      const subIdx = saved.stageIndex % 3;
+      const stageTxt = saved.stageIndex < STAGE_DEFS.length
+        ? STAGE_DEFS[saved.stageIndex].label
+        : `无尽 ${anteIdx + 1}-${subIdx + 1}`;
+      const phaseTxt = saved.phase === 'shop' ? '商店' : '战斗中';
+      document.getElementById('resume-label').textContent = `继续游戏 (${stageTxt} · ${phaseTxt})`;
+      resumeBtn.classList.add('show');
+    } else {
+      resumeBtn.classList.remove('show');
+    }
     renderHeroStage();
   }
 
   function renderHeroStage() {
     drawSquarePixelDie(document.getElementById('hero-die-canvas'), heroDieVal, heroMats[heroDieMatIdx]);
     document.getElementById('hero-card-left').innerHTML = `
-      <div class="badge-art-frame" style="width:44px;height:44px;">${iconHTML('six_grow', 34)}</div>
-      <div style="font-size:10px;font-weight:900;color:#fff;">六六大顺</div>
+      <div class="badge-art-frame" style="width:42px;height:42px;">${iconHTML('big_hand_hunter', 32)}</div>
+      <div style="font-size:10px;font-weight:900;color:#fff;">大牌猎手</div>
     `;
     document.getElementById('hero-card-right').innerHTML = `
-      <div class="badge-art-frame" style="width:44px;height:44px;">${iconHTML('one_shot', 34)}</div>
-      <div style="font-size:10px;font-weight:900;color:var(--gold);">一发入魂</div>
+      <div class="badge-art-frame" style="width:42px;height:42px;">${iconHTML('mat_resonance', 32)}</div>
+      <div style="font-size:10px;font-weight:900;color:var(--gold);">材质共鸣</div>
     `;
   }
 
+  function resumeSavedRun() {
+    const saved = loadRunState();
+    if (!saved) { startNewRun(); return; }
+    state = saved;
+    state.isAnimating = false;
+    document.getElementById('title-screen').classList.add('hidden');
+    document.getElementById('game-screen').classList.remove('hidden');
+    const info = getStageInfo();
+    BgShader.setTheme(state.phase === 'shop' ? 'shop' : (info.isBoss ? 'boss' : 'play'));
+    Sound.click(true);
+    renderAll();
+  }
+
   function startNewRun() {
+    clearRunState();
     state = createInitialState();
     document.getElementById('title-screen').classList.add('hidden');
     document.getElementById('game-screen').classList.remove('hidden');
@@ -2830,6 +2823,7 @@
     state.phase = 'play';
     state.stageScore = 0;
     state.currentBoss = info.boss;
+    state.lastHandIdInStage = null;
     BgShader.setTheme(info.isBoss ? 'boss' : 'play');
 
     state.handsMax = (state.currentBoss && state.currentBoss.id === 'strict') ? 3 : 4;
@@ -2837,6 +2831,7 @@
 
     setupNewHand(true);
     renderAll();
+    saveRunState();
   }
 
   function calcMaxRerolls() {
@@ -2854,18 +2849,19 @@
       d.value = d.faces[Math.floor(Math.random() * d.faces.length)];
     });
 
-    // Boss【生锈暗锁】：每手随机锈锁 1 颗骰子
     if (state.currentBoss && state.currentBoss.id === 'rust_lock') {
-      const rIdx = Math.floor(Math.random() * 5);
+      const rIdx = Math.floor(Math.random() * state.dice.length);
       state.dice[rIdx].locked = true;
       state.dice[rIdx].rustLocked = true;
     }
 
+    const allIndices = state.dice.map((_, i) => i);
     if (animate) {
-      playRollAnimation([0, 1, 2, 3, 4]);
+      playRollAnimation(allIndices);
     } else {
       updateLivePreview();
     }
+    saveRunState();
   }
 
   function playRollAnimation(indices) {
@@ -2874,7 +2870,7 @@
     renderDice(indices);
     updateButtons();
 
-    const duration = Math.round(260 / speedMult);
+    const duration = Math.round(250 / speedMult);
     const startTime = Date.now();
     const timer = setInterval(() => {
       indices.forEach(i => {
@@ -2931,11 +2927,12 @@
 
     renderHud();
     renderBadges();
+    saveRunState();
     playRollAnimation(unlocked);
   }
 
   /* ===================================================
-     10. 高爽感小丑牌式结算管线（带节奏张力 + 滚分动画）
+     10. 高爽感结算管线（适配 6~7 骰 + 20 徽章 + 9 Boss）
   =================================================== */
   const wait = ms => new Promise(res => setTimeout(res, Math.round(ms / speedMult)));
 
@@ -3000,27 +2997,48 @@
     updateButtons();
 
     const evalRes = evaluateDice(state.dice, hasBadge('wrap_bound'));
-    const handStats = getHandStats(evalRes.handId);
+    const handStats = getHandStats(evalRes.handId, true);
+    const stageInfo = getStageInfo();
+    const burstEl = document.getElementById('score-burst');
+    burstEl.classList.remove('mega-pop');
+
+    // Boss【禁止复读】检查
+    if (state.currentBoss && state.currentBoss.id === 'no_repeat' && state.lastHandIdInStage === evalRes.handId) {
+      Sound.buzz();
+      FX.shake(true);
+      setBurstText(`BOSS[禁止复读]：连续打出[${handStats.name}]，本手记 0 分！`, '#fe4c55');
+      state.handsLeft -= 1;
+      state.stats.handsPlayed += 1;
+      renderHud();
+      await wait(700);
+      if (state.handsLeft <= 0) {
+        state.isAnimating = false;
+        onGameOver(stageInfo);
+      } else {
+        setupNewHand(true);
+        renderHud();
+      }
+      return;
+    }
+
     const scoringSet = new Set(evalRes.scoringIndices);
-    const benchIndices = [0, 1, 2, 3, 4].filter(i => !scoringSet.has(i));
+    const benchIndices = state.dice.map((_, i) => i).filter(i => !scoringSet.has(i));
+    const isFirstHandSlow = state.currentBoss && state.currentBoss.id === 'slow_start' && state.handsLeft === state.handsMax;
 
     let chips = handStats.chips;
     let mult = handStats.mult;
     let stepIdx = 0;
 
-    const burstEl = document.getElementById('score-burst');
-    burstEl.classList.remove('mega-pop');
-
-    // 第1步：牌型定基（留足起手节奏）
+    // 第1步：牌型定基
     bumpBox('box-chips', chips, false);
     bumpBox('box-mult', formatMult(mult), false, mult >= 15);
     updateLiveSumText(chips, mult);
     Sound.step(stepIdx++);
-    await wait(320);
+    await wait(300);
 
     const glassUsedIndices = [];
 
-    // 第2步：计分骰从左到右逐颗弹跳计分
+    // 第2步：计分骰依次弹跳触发
     for (const idx of evalRes.scoringIndices) {
       const die = state.dice[idx];
       const dieEl = document.getElementById(`die-wrap-${idx}`);
@@ -3030,7 +3048,7 @@
         dieEl.classList.add('triggering');
         spawnPill(dieEl, '封印!', 'pill-warn');
         Sound.click(false);
-        await wait(290);
+        await wait(270);
         dieEl.classList.remove('triggering');
         continue;
       }
@@ -3042,7 +3060,7 @@
       FX.burstOnEl(dieEl, '#0092ff', 9);
       updateLiveSumText(chips, mult);
       Sound.step(stepIdx++);
-      await wait(280);
+      await wait(260);
 
       if (die.material === 'gold') {
         state.gold += 2;
@@ -3050,7 +3068,7 @@
         spawnPill(dieEl, '+2金', 'pill-gold');
         FX.burstOnEl(dieEl, '#ffd32a', 12);
         Sound.coin();
-        await wait(290);
+        await wait(270);
       } else if (die.material === 'glass') {
         mult *= 2;
         glassUsedIndices.push(idx);
@@ -3060,7 +3078,7 @@
         FX.shake(false);
         updateLiveSumText(chips, mult);
         Sound.xMultHit(stepIdx++);
-        await wait(390);
+        await wait(370);
       }
 
       // 单骰触发类徽章
@@ -3073,25 +3091,25 @@
           triggerBadgeVisual(bEl, '+25分', 'pill-chips', '#66c2ff');
           updateLiveSumText(chips, mult);
           Sound.step(stepIdx++);
-          await wait(290);
+          await wait(260);
         } else if (b.id === 'even_fan' && isEven) {
           chips += 25;
           bumpBox('box-chips', chips, false);
           triggerBadgeVisual(bEl, '+25分', 'pill-chips', '#66c2ff');
           updateLiveSumText(chips, mult);
           Sound.step(stepIdx++);
-          await wait(290);
+          await wait(260);
         } else if (b.id === 'six_grow' && die.value === 6) {
           b.sixMult = Number(((b.sixMult || 1.0) + 0.15).toFixed(2));
           renderBadges();
           triggerBadgeVisual(document.getElementById(`badge-slot-${bIdx}`), '+0.15×', 'pill-xmult', '#c56cf0');
           Sound.step(stepIdx++);
-          await wait(290);
+          await wait(260);
         }
       }
 
       dieEl.classList.remove('triggering');
-      await wait(60);
+      await wait(50);
     }
 
     // 第3步：场边骰依次触发
@@ -3110,26 +3128,30 @@
         FX.shake(false);
         updateLiveSumText(chips, mult);
         Sound.xMultHit(stepIdx++);
-        await wait(380);
+        await wait(360);
         dieEl.classList.remove('triggering');
       }
 
       if (minimalistIdx >= 0) {
         dieEl.classList.add('triggering');
-        mult *= 1.3;
+        mult *= 1.25;
         bumpBox('box-mult', formatMult(mult), true, mult >= 15);
-        triggerBadgeVisual(document.getElementById(`badge-slot-${minimalistIdx}`), '×1.3!', 'pill-xmult', '#c56cf0');
-        spawnPill(dieEl, '×1.3', 'pill-xmult');
+        triggerBadgeVisual(document.getElementById(`badge-slot-${minimalistIdx}`), '×1.25!', 'pill-xmult', '#c56cf0');
+        spawnPill(dieEl, '×1.25', 'pill-xmult');
         FX.shake(false);
         updateLiveSumText(chips, mult);
         Sound.xMultHit(stepIdx++);
-        await wait(380);
+        await wait(350);
         dieEl.classList.remove('triggering');
       }
     }
 
     // 第4步：徽章槽从左到右重锤结算
     const hasValidSix = evalRes.scoringIndices.some(i => state.dice[i].value === 6 && !isDieBannedByBoss(state.dice[i]));
+    const isStraight = ['s_str', 'l_str', 'super_str'].includes(evalRes.handId);
+    const isBigHand = ['full', 'four', 'five', 'six'].includes(evalRes.handId);
+    const isPairType = ['pair', 'twopair', 'full'].includes(evalRes.handId);
+
     for (let bIdx = 0; bIdx < state.badges.length; bIdx++) {
       const b = state.badges[bIdx];
       const bEl = document.getElementById(`badge-slot-${bIdx}`);
@@ -3140,28 +3162,36 @@
         triggerBadgeVisual(bEl, '+80分', 'pill-chips', '#66c2ff');
         updateLiveSumText(chips, mult);
         Sound.step(stepIdx++);
-        await wait(320);
-      } else if (b.id === 'straight_ride' && (evalRes.handId === 's_str' || evalRes.handId === 'l_str')) {
+        await wait(300);
+      } else if (b.id === 'straight_ride' && isStraight) {
         chips += 150;
         bumpBox('box-chips', chips, true);
         triggerBadgeVisual(bEl, '+150分', 'pill-chips', '#66c2ff');
         updateLiveSumText(chips, mult);
         Sound.step(stepIdx++);
-        await wait(340);
+        await wait(320);
+      } else if (b.id === 'battle_hardened') {
+        const bonus = b.battleChips || 45;
+        chips += bonus;
+        bumpBox('box-chips', chips, bonus >= 150);
+        triggerBadgeVisual(bEl, `+${bonus}分`, 'pill-chips', '#66c2ff');
+        updateLiveSumText(chips, mult);
+        Sound.step(stepIdx++);
+        await wait(300);
       } else if (b.id === 'steady') {
         mult += 5;
         bumpBox('box-mult', formatMult(mult), false, mult >= 15);
         triggerBadgeVisual(bEl, '+5倍', 'pill-mult', '#fe4c55');
         updateLiveSumText(chips, mult);
         Sound.step(stepIdx++);
-        await wait(310);
-      } else if (b.id === 'pair_mult' && ['pair', 'twopair', 'full'].includes(evalRes.handId)) {
+        await wait(290);
+      } else if (b.id === 'pair_mult' && isPairType) {
         mult += 8;
         bumpBox('box-mult', formatMult(mult), false, mult >= 15);
         triggerBadgeVisual(bEl, '+8倍', 'pill-mult', '#fe4c55');
         updateLiveSumText(chips, mult);
         Sound.step(stepIdx++);
-        await wait(310);
+        await wait(290);
       } else if (b.id === 'last_stand' && state.handsLeft === 1) {
         mult += 20;
         bumpBox('box-mult', formatMult(mult), true, mult >= 15);
@@ -3169,14 +3199,14 @@
         FX.shake(false);
         updateLiveSumText(chips, mult);
         Sound.xMultHit(stepIdx++);
-        await wait(380);
+        await wait(360);
       } else if (b.id === 'snowball' && (b.snowballMult || 0) > 0) {
         mult += b.snowballMult;
         bumpBox('box-mult', formatMult(mult), false, mult >= 15);
         triggerBadgeVisual(bEl, `+${b.snowballMult}倍`, 'pill-mult', '#5ceeff');
         updateLiveSumText(chips, mult);
         Sound.step(stepIdx++);
-        await wait(310);
+        await wait(290);
       } else if (b.id === 'saver') {
         const bonus = Math.min(25, Math.floor(state.gold / 2));
         if (bonus > 0) {
@@ -3185,8 +3215,15 @@
           triggerBadgeVisual(bEl, `+${bonus}倍`, 'pill-gold', '#ffd32a');
           updateLiveSumText(chips, mult);
           Sound.step(stepIdx++);
-          await wait(310);
+          await wait(290);
         }
+      } else if (b.id === 'dice_vip' && (b.vipMult || 0) > 0) {
+        mult += b.vipMult;
+        bumpBox('box-mult', formatMult(mult), false, mult >= 15);
+        triggerBadgeVisual(bEl, `+${b.vipMult}倍`, 'pill-gold', '#ffd32a');
+        updateLiveSumText(chips, mult);
+        Sound.step(stepIdx++);
+        await wait(290);
       } else if (b.id === 'one_shot' && state.rerollsUsedThisHand === 0) {
         mult *= 2.5;
         bumpBox('box-mult', formatMult(mult), true, mult >= 15);
@@ -3194,7 +3231,7 @@
         FX.shake(true);
         updateLiveSumText(chips, mult);
         Sound.xMultHit(stepIdx++);
-        await wait(440);
+        await wait(420);
       } else if (b.id === 'reroll_reaper' && state.rerollsLeft === 0) {
         mult *= 2;
         bumpBox('box-mult', formatMult(mult), true, mult >= 15);
@@ -3202,7 +3239,7 @@
         FX.shake(true);
         updateLiveSumText(chips, mult);
         Sound.xMultHit(stepIdx++);
-        await wait(440);
+        await wait(420);
       } else if (b.id === 'six_grow') {
         const xVal = b.sixMult || 1.0;
         if (xVal > 1.0) {
@@ -3212,13 +3249,41 @@
           FX.shake(false);
           updateLiveSumText(chips, mult);
           Sound.xMultHit(stepIdx++);
+          await wait(400);
+        }
+      } else if (b.id === 'big_hand_hunter' && isBigHand) {
+        mult *= 2.5;
+        bumpBox('box-mult', formatMult(mult), true, mult >= 15);
+        triggerBadgeVisual(bEl, '×2.5!', 'pill-xmult', '#fe4c55');
+        FX.shake(true);
+        updateLiveSumText(chips, mult);
+        Sound.xMultHit(stepIdx++);
+        await wait(420);
+      } else if (b.id === 'flow_master' && isStraight) {
+        mult *= 3;
+        bumpBox('box-mult', formatMult(mult), true, mult >= 15);
+        triggerBadgeVisual(bEl, '×3!', 'pill-xmult', '#5ceeff');
+        FX.shake(true);
+        updateLiveSumText(chips, mult);
+        Sound.xMultHit(stepIdx++);
+        await wait(420);
+      } else if (b.id === 'mat_resonance') {
+        const matCount = getSpecialMatCount();
+        if (matCount > 0) {
+          const factor = Math.pow(1.25, matCount);
+          mult *= factor;
+          bumpBox('box-mult', formatMult(mult), true, mult >= 15);
+          triggerBadgeVisual(bEl, `×${factor.toFixed(2)}!`, 'pill-xmult', '#c56cf0');
+          FX.shake(matCount >= 3);
+          updateLiveSumText(chips, mult);
+          Sound.xMultHit(stepIdx++);
           await wait(420);
         }
       }
     }
 
-    // 第5步：总分蓄力对撞 + 震撼爆发 + 滚动入账
-    await wait(180);
+    // 第5步：对撞爆发 + 滚分入账
+    await wait(160);
     const chipsBox = document.getElementById('box-chips');
     const multBox = document.getElementById('box-mult');
     chipsBox.classList.add('clash-in');
@@ -3227,10 +3292,17 @@
     chipsBox.classList.remove('clash-in');
     multBox.classList.remove('clash-in');
 
-    const handTotal = Math.floor(chips * mult);
+    let handTotal = Math.floor(chips * mult);
+    let slowNote = '';
+    if (isFirstHandSlow) {
+      handTotal = Math.floor(handTotal * 0.5);
+      slowNote = ' (慢热减半)';
+    }
+
     const prevStageScore = state.stageScore;
     state.stageScore += handTotal;
     state.handsLeft -= 1;
+    state.lastHandIdInStage = evalRes.handId;
     state.stats.handsPlayed += 1;
     if (handTotal > state.stats.bestHand) state.stats.bestHand = handTotal;
     if (handTotal > records.bestHand) {
@@ -3238,20 +3310,18 @@
       saveRecords(records);
     }
 
-    const stageInfo = getStageInfo();
-    const isBigHit = handTotal >= 350 || state.stageScore >= stageInfo.target;
-
+    const isBigHit = handTotal >= 400 || state.stageScore >= stageInfo.target;
     Sound.boom(isBigHit);
     FX.shake(isBigHit);
     FX.burstOnEl(burstEl, isBigHit ? '#ffd32a' : '#2ed573', isBigHit ? 28 : 18);
     FX.burstOnEl(document.getElementById('calc-x'), '#fe4c55', 14);
 
     burstEl.classList.add('mega-pop');
-    setBurstText(`本手爆发 +${handTotal.toLocaleString()} 分!`, '#fff275');
+    setBurstText(`本手爆发 +${handTotal.toLocaleString()} 分!${slowNote}`, '#fff275');
 
     document.getElementById('hands-left').textContent = state.handsLeft;
     await animateScoreRoll(prevStageScore, state.stageScore, stageInfo.target);
-    await wait(440);
+    await wait(420);
     burstEl.classList.remove('mega-pop');
 
     // 玻璃骰碎裂判定
@@ -3263,7 +3333,7 @@
         spawnPill(dieEl, '玻璃碎裂!', 'pill-warn');
         FX.burstOnEl(dieEl, '#5ceeff', 16);
         Sound.shatter();
-        await wait(340);
+        await wait(320);
       }
     }
 
@@ -3285,6 +3355,11 @@
 
   function onStageCleared(stageInfo) {
     Sound.win();
+    // 越战越勇成长
+    state.badges.forEach(b => {
+      if (b.id === 'battle_hardened') b.battleChips = (b.battleChips || 45) + 45;
+    });
+
     const baseReward = stageInfo.reward;
     const handsBonus = state.handsLeft;
     const interest = Math.min(5, Math.floor(state.gold / 5));
@@ -3293,6 +3368,7 @@
 
     state.gold += totalGain;
     renderHud();
+    renderBadges();
 
     const isVictory = state.stageIndex === STAGE_DEFS.length - 1;
     if (isVictory) {
@@ -3301,14 +3377,14 @@
     }
 
     const titleHtml = isVictory
-      ? `${iconHTML('trophy', 18)} <span>通关成功 (6/6)</span>`
+      ? `${iconHTML('trophy', 18)} <span>6-3 通关成功!</span>`
       : `${iconHTML('coin', 18)} <span>关卡 ${stageInfo.label} 通过</span>`;
 
     const coinSm = iconHTML('coin', 13);
     const wallNote = (stageInfo.boss && stageInfo.boss.id === 'high_wall') ? ' (含高压壁垒+3)' : '';
     const bodyHtml = `
       <div style="margin-bottom:10px;color:#b2c4d6;">
-        ${isVictory ? '已打穿全部 6 关！可继续进入【无尽模式】挑战极限高分。' : '达成目标分数，盘后奖励结算如下：'}
+        ${isVictory ? '恭喜打穿全部 18 关（决战 6-3 十万分）！可继续进入【无尽模式】冲击更高分。' : '达成目标分数，盘后奖励结算如下：'}
       </div>
       <div class="clear-row"><span>基础过关奖励${wallNote}</span><span style="color:var(--gold)">+${baseReward} ${coinSm}</span></div>
       <div class="clear-row"><span>剩余出手奖励 (${state.handsLeft}次)</span><span style="color:var(--gold)">+${handsBonus} ${coinSm}</span></div>
@@ -3328,6 +3404,7 @@
   }
 
   function onGameOver(stageInfo) {
+    clearRunState();
     Sound.lose();
     const bodyHtml = `
       <div style="text-align:center;padding:8px 0;">
@@ -3347,20 +3424,28 @@
   }
 
   /* ===================================================
-     11. 商店与骰子改造
+     11. 商店系统：3 徽章 + 2 特殊骰子柜台 + 2 消耗品
   =================================================== */
   function enterShop() {
     state.phase = 'shop';
     BgShader.setTheme('shop');
-    state.shop.refreshCost = 3;
+    state.shop.refreshCount = 0;
     rollShopItems();
     renderAll();
+    saveRunState();
   }
 
   function rollShopItems() {
+    // 3 枚未拥有的随机徽章
     const ownedIds = new Set(state.badges.map(b => b.id));
-    const pool = shuffleArray(BADGE_DEFS.filter(b => !ownedIds.has(b.id)));
-    state.shop.badges = pool.slice(0, 2).map(b => ({ ...b, sold: false }));
+    const badgePool = shuffleArray(BADGE_DEFS.filter(b => !ownedIds.has(b.id)));
+    state.shop.badges = badgePool.slice(0, 3).map(b => ({ ...b, sold: false }));
+
+    // 2 颗不重复特殊骰子
+    const dicePool = shuffleArray(SPECIAL_DICE_POOL);
+    state.shop.dice = dicePool.slice(0, 2).map(d => ({ ...d, faces: [...d.faces], sold: false }));
+
+    // 2 个改造消耗品
     state.shop.consumables = [generateConsumable(), generateConsumable()];
   }
 
@@ -3374,16 +3459,16 @@
         sprite: 'upgrade',
         name: `${hand.name}升级券`,
         price: 3,
-        desc: `永久提升[${hand.name}] 1 级（+${hand.upChips}分 / +${hand.upMult}倍）`,
+        desc: `永久升[${hand.name}] 1 级（+${hand.upChips}分 / +${hand.upMult}倍）`,
         sold: false
       };
     } else if (r < 0.72) {
       return {
         type: 'sticker',
         sprite: 'sticker',
-        name: '点数贴片',
+        name: '双面贴片',
         price: 3,
-        desc: '选 1 颗骰子，把它的最小点数面永久改为指定点数（默认 6）',
+        desc: '含 2 次改面机会，将任意骰子的最小点数面改为指定点数',
         sold: false
       };
     } else {
@@ -3396,59 +3481,158 @@
         sprite: `coat_${matKey}`,
         name: `${m.name}镀膜`,
         price: 4,
-        desc: `选 1 颗骰子覆盖${m.name}材质：${m.desc}`,
+        desc: `覆盖${m.name}材质：${m.desc}`,
         sold: false
       };
     }
+  }
+
+  function triggerVipGrowth() {
+    state.badges.forEach((b, idx) => {
+      if (b.id === 'dice_vip') {
+        b.vipMult = (b.vipMult || 0) + 5;
+        const bEl = document.getElementById(`badge-slot-${idx}`);
+        spawnPill(bEl, '+5倍!', 'pill-gold');
+        FX.burstOnEl(bEl, '#ffd32a', 10);
+      }
+    });
   }
 
   function buyShopBadge(idx) {
     const item = state.shop.badges[idx];
     if (!item || item.sold) return;
     if (state.badges.length >= 5) {
-      setAlertToast('徽章槽已满 (5/5)，可点击上方已有徽章出售腾出空位。');
+      setAlertToast('徽章槽已满 (5/5)，可先点击上方已有徽章出售腾出空位。');
       return;
     }
-    if (state.gold < item.price) {
-      setAlertToast('金币不足');
-      return;
-    }
+    if (state.gold < item.price) { setAlertToast('金币不足'); return; }
     state.gold -= item.price;
     item.sold = true;
-    state.badges.push({ id: item.id, snowballMult: 0, sixMult: 1.0 });
+    state.badges.push({
+      id: item.id,
+      snowballMult: 0,
+      sixMult: 1.0,
+      battleChips: 45,
+      vipMult: 0
+    });
     Sound.coin();
     renderAll();
+    saveRunState();
+  }
+
+  function buyShopDie(idx) {
+    const item = state.shop.dice[idx];
+    if (!item || item.sold) return;
+    if (state.gold < item.price) { setAlertToast('金币不足'); return; }
+
+    const canAdd = state.dice.length < 7;
+    const facesPreview = item.faces.map(f => `<div class="face-pip modded">${f}</div>`).join('');
+
+    const diceList = state.dice.map((d, i) => {
+      const fHtml = d.faces.map((f, fi) => `<div class="face-pip ${d.moddedFlags[fi] ? 'modded' : ''}">${f}</div>`).join('');
+      return `
+        <div class="die-mod-item">
+          <div>
+            <div style="font-weight:900;">#${i + 1} ${d.name} <span style="color:var(--gold);font-size:10px;">(${MATERIALS[d.material].name})</span></div>
+            <div class="die-mod-faces">${fHtml}</div>
+          </div>
+          <button class="px-btn btn-gold" data-rep-die="${i}" style="padding:6px 8px;font-size:10px;">替换 (+2金)</button>
+        </div>
+      `;
+    }).join('');
+
+    const addBoxHtml = canAdd ? `
+      <div style="margin-bottom:10px;padding:8px;background:#10241a;border:2px solid var(--green);text-align:center;">
+        <div style="font-size:11px;color:#8ef5b8;margin-bottom:6px;">当前骰盒 ${state.dice.length}/7 颗，可直接扩充上限！</div>
+        <button class="px-btn btn-green" id="btn-confirm-add-die" style="width:100%;padding:9px;font-size:13px;">直接加入作为第 ${state.dice.length + 1} 颗骰子 (-${item.price}金)</button>
+      </div>
+    ` : `<div style="margin-bottom:8px;color:#ffbe2e;font-size:11px;">骰盒已达上限 (7/7)，请选择 1 颗旧骰子替换（旧骰自动折价返还 +2 金）：</div>`;
+
+    openModal(`${iconHTML('die_mini', 18)} <span>购买 [${item.name}]</span>`, `
+      <div style="padding:7px;background:#101720;border:2px solid var(--outline);margin-bottom:9px;">
+        <div style="font-weight:900;color:var(--gold);">${item.name} · 材质：${MATERIALS[item.material].name}</div>
+        <div class="die-mod-faces">${facesPreview}</div>
+        <div style="font-size:11px;color:#b8cbe0;margin-top:4px;">${item.desc}</div>
+      </div>
+      ${addBoxHtml}
+      ${canAdd ? '<div style="font-size:11px;color:var(--muted);margin-bottom:6px;">或替换已有骰子（旧骰折价 +2 金）：</div>' : ''}
+      ${diceList}
+    `, [{ text: '取消', cls: 'btn-dark', onClick: closeModal }]);
+
+    const makeNewDieObj = () => ({
+      id: state.nextDieUid++,
+      name: item.name,
+      faces: [...item.faces],
+      moddedFlags: [true, true, true, true, true, true],
+      material: item.material,
+      value: item.faces[0],
+      locked: false,
+      rustLocked: false
+    });
+
+    if (canAdd) {
+      document.getElementById('btn-confirm-add-die').onclick = () => {
+        state.gold -= item.price;
+        item.sold = true;
+        state.dice.push(makeNewDieObj());
+        Sound.coin();
+        closeModal();
+        renderAll();
+        triggerVipGrowth();
+        renderBadges();
+        saveRunState();
+      };
+    }
+
+    document.querySelectorAll('[data-rep-die]').forEach(btn => {
+      btn.onclick = () => {
+        const repIdx = Number(btn.dataset.repDie);
+        state.gold = state.gold - item.price + 2;
+        item.sold = true;
+        state.dice[repIdx] = makeNewDieObj();
+        Sound.coin();
+        closeModal();
+        renderAll();
+        triggerVipGrowth();
+        renderBadges();
+        saveRunState();
+      };
+    });
   }
 
   function buyConsumable(idx) {
     const item = state.shop.consumables[idx];
     if (!item || item.sold) return;
-    if (state.gold < item.price) {
-      setAlertToast('金币不足');
-      return;
-    }
+    if (state.gold < item.price) { setAlertToast('金币不足'); return; }
+
     if (item.type === 'upgrade') {
       state.gold -= item.price;
       item.sold = true;
       state.handLevels[item.handId] += 1;
       Sound.coin();
       renderAll();
+      saveRunState();
       const hs = getHandStats(item.handId);
       setAlertToast(`[${hs.name}] 已升至 Lv.${hs.lv}（${hs.chips} × ${hs.mult}）`);
     } else if (item.type === 'sticker') {
-      openStickerModal(idx);
+      openDualStickerModal(idx);
     } else if (item.type === 'coat') {
       openCoatModal(idx);
     }
   }
 
-  function openStickerModal(shopIdx) {
+  // 双面点数贴片：一次购买连续改 2 个面（可贴同一颗或不同骰子）
+  function openDualStickerModal(shopIdx) {
     const item = state.shop.consumables[shopIdx];
     let targetPip = 6;
+    let chargesLeft = 2;
+    let paid = false;
+
     const renderContent = () => {
       const pipBtns = [1, 2, 3, 4, 5, 6].map(n =>
         `<button class="pip-opt ${n === targetPip ? 'active' : ''}" data-pip="${n}">${n}</button>`
       ).join('');
+
       const diceList = state.dice.map((d, i) => {
         const minVal = Math.min(...d.faces);
         const minPos = d.faces.indexOf(minVal);
@@ -3458,20 +3642,22 @@
         return `
           <div class="die-mod-item">
             <div>
-              <div style="font-weight:900;">骰子 #${i + 1} <span style="color:var(--muted);font-size:11px;">(${MATERIALS[d.material].name})</span></div>
+              <div style="font-weight:900;">#${i + 1} ${d.name} <span style="color:var(--muted);font-size:10px;">(${MATERIALS[d.material].name})</span></div>
               <div class="die-mod-faces">${facesHtml}</div>
             </div>
-            <button class="px-btn btn-gold" data-die="${i}" style="padding:6px 10px;font-size:11px;">${minVal} 改为 ${targetPip}</button>
+            <button class="px-btn btn-gold" data-die="${i}" style="padding:6px 8px;font-size:10px;">${minVal}→${targetPip}</button>
           </div>
         `;
       }).join('');
 
       document.getElementById('modal-body').innerHTML = `
-        <div style="margin-bottom:6px;">第一步：选择目标点数（红框标出每颗骰子的最小面）</div>
+        <div style="margin-bottom:6px;color:var(--gold);font-weight:900;">剩余改面次数：${chargesLeft} / 2（可贴同颗或不同骰子）</div>
+        <div style="margin-bottom:4px;font-size:11px;">第一步：选择目标点数（红框标出最小面）</div>
         <div class="pip-selector">${pipBtns}</div>
-        <div style="margin-bottom:6px;">第二步：选择要贴片的骰子</div>
+        <div style="margin-bottom:6px;font-size:11px;">第二步：点击要贴片的骰子</div>
         ${diceList}
       `;
+
       document.querySelectorAll('.pip-opt').forEach(btn => {
         btn.onclick = () => { targetPip = Number(btn.dataset.pip); Sound.click(true); renderContent(); };
       });
@@ -3483,15 +3669,29 @@
           const minPos = die.faces.indexOf(minVal);
           die.faces[minPos] = targetPip;
           die.moddedFlags[minPos] = true;
-          state.gold -= item.price;
-          item.sold = true;
+          if (!paid) {
+            state.gold -= item.price;
+            item.sold = true;
+            paid = true;
+          }
+          chargesLeft -= 1;
           Sound.coin();
-          closeModal();
-          renderAll();
+          renderHud();
+          renderShop();
+          saveRunState();
+          if (chargesLeft <= 0) {
+            closeModal();
+            renderAll();
+          } else {
+            document.getElementById('modal-close-x').style.display = 'none';
+            document.getElementById('modal-footer').innerHTML = '';
+            renderContent();
+          }
         };
       });
     };
-    openModal(`${iconHTML('sticker', 18)} <span>使用点数贴片</span>`, '', [{ text: '取消', cls: 'btn-dark', onClick: closeModal }]);
+
+    openModal(`${iconHTML('sticker', 18)} <span>双面点数贴片</span>`, '', [{ text: '取消', cls: 'btn-dark', onClick: closeModal }]);
     renderContent();
   }
 
@@ -3505,10 +3705,10 @@
       return `
         <div class="die-mod-item">
           <div>
-            <div style="font-weight:900;">骰子 #${i + 1} <span style="color:var(--gold);font-size:11px;">当前：${MATERIALS[d.material].name}</span></div>
+            <div style="font-weight:900;">#${i + 1} ${d.name} <span style="color:var(--gold);font-size:10px;">当前：${MATERIALS[d.material].name}</span></div>
             <div class="die-mod-faces">${facesHtml}</div>
           </div>
-          <button class="px-btn btn-blue" data-coat-die="${i}" style="padding:6px 10px;font-size:11px;">镀为${matInfo.name}</button>
+          <button class="px-btn btn-blue" data-coat-die="${i}" style="padding:6px 8px;font-size:10px;">镀为${matInfo.name}</button>
         </div>
       `;
     }).join('');
@@ -3527,33 +3727,32 @@
         Sound.coin();
         closeModal();
         renderAll();
+        triggerVipGrowth();
+        renderBadges();
+        saveRunState();
       };
     });
   }
 
   function refreshShop() {
-    if (state.gold < state.shop.refreshCost) {
-      setAlertToast('金币不足，无法刷新');
-      return;
-    }
-    state.gold -= state.shop.refreshCost;
-    state.shop.refreshCost += 1;
+    const cost = getShopRefreshCost();
+    if (state.gold < cost) { setAlertToast('金币不足，无法刷新'); return; }
+    state.gold -= cost;
+    state.shop.refreshCount += 1;
     Sound.click(true);
     rollShopItems();
     renderAll();
+    saveRunState();
   }
 
   function goNextStage() {
     state.stageIndex += 1;
-    if (state.stageIndex >= STAGE_DEFS.length) {
-      state.endlessBaseTarget = Math.floor(state.endlessBaseTarget * 2.2);
-    }
     Sound.click(true);
     startStage();
   }
 
   /* ===================================================
-     12. 弹窗：徽章详情、图鉴、牌型表、骰面、规则
+     12. 弹窗：徽章详情、图鉴、牌型表、骰盒管理、规则
   =================================================== */
   function openBadgeDetail(idx) {
     const b = state.badges[idx];
@@ -3565,6 +3764,12 @@
     if (b.id === 'snowball') extra = `<div style="margin-top:6px;color:var(--gold);">当前累计加成：+${b.snowballMult || 0} 倍率</div>`;
     if (b.id === 'six_grow') extra = `<div style="margin-top:6px;color:var(--purple);">当前累计乘区：×${(b.sixMult || 1.0).toFixed(2)}</div>`;
     if (b.id === 'saver') extra = `<div style="margin-top:6px;color:var(--gold);">当前生效：+${Math.min(25, Math.floor(state.gold / 2))} 倍率</div>`;
+    if (b.id === 'battle_hardened') extra = `<div style="margin-top:6px;color:#66c2ff;">当前累计加成：+${b.battleChips || 45} 基础分</div>`;
+    if (b.id === 'dice_vip') extra = `<div style="margin-top:6px;color:var(--gold);">当前累计加成：+${b.vipMult || 0} 倍率</div>`;
+    if (b.id === 'mat_resonance') {
+      const cnt = getSpecialMatCount();
+      extra = `<div style="margin-top:6px;color:var(--purple);">当前持有 ${cnt} 颗特殊材质骰 → ×${Math.pow(1.25, cnt).toFixed(2)}</div>`;
+    }
 
     const body = `
       <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
@@ -3577,44 +3782,35 @@
         </div>
       </div>
       <div style="padding:8px;background:#101720;border:2px solid var(--outline);">${def.desc}${extra}</div>
-      <div style="margin-top:8px;font-size:11px;color:var(--muted);">策略提示：把 [+倍率] 放在左边、[×倍率] 放在右边，总收益更高。</div>
+      <div style="margin-top:8px;font-size:11px;color:var(--muted);">策略提示：把 [+倍率] 放左边、[×倍率] 放右边，总收益更高。</div>
     `;
 
     const footerBtns = [];
     if (idx > 0) {
       footerBtns.push({
-        text: '左移',
-        cls: 'btn-dark',
+        text: '左移', cls: 'btn-dark',
         onClick: () => {
           [state.badges[idx - 1], state.badges[idx]] = [state.badges[idx], state.badges[idx - 1]];
-          Sound.click(true);
-          renderBadges();
-          openBadgeDetail(idx - 1);
+          Sound.click(true); renderBadges(); saveRunState(); openBadgeDetail(idx - 1);
         }
       });
     }
     if (idx < state.badges.length - 1) {
       footerBtns.push({
-        text: '右移',
-        cls: 'btn-dark',
+        text: '右移', cls: 'btn-dark',
         onClick: () => {
           [state.badges[idx + 1], state.badges[idx]] = [state.badges[idx], state.badges[idx + 1]];
-          Sound.click(true);
-          renderBadges();
-          openBadgeDetail(idx + 1);
+          Sound.click(true); renderBadges(); saveRunState(); openBadgeDetail(idx + 1);
         }
       });
     }
     footerBtns.push({
-      text: `出售 (+${sellPrice}金)`,
-      cls: 'btn-red',
+      text: `出售 (+${sellPrice}金)`, cls: 'btn-red',
       onClick: () => {
         if (state.isAnimating) return;
         state.badges.splice(idx, 1);
         state.gold += sellPrice;
-        Sound.coin();
-        closeModal();
-        renderAll();
+        Sound.coin(); closeModal(); renderAll(); saveRunState();
       }
     });
 
@@ -3635,6 +3831,16 @@
       </div>
     `).join('');
 
+    const diceHtml = SPECIAL_DICE_POOL.map(d => `
+      <div class="codex-item" style="border-color:#3a2852;background:#1a1628;">
+        <div style="flex:1;">
+          <div style="font-weight:900;font-size:12px;color:var(--gold);">${d.name} · ${MATERIALS[d.material].name} · ${d.price}金</div>
+          <div class="mini-faces-row">${d.faces.map(f => `<span class="mini-face ${f>=5?'hi-pip':''}">${f}</span>`).join('')}</div>
+          <div style="font-size:10px;color:#c2d4e6;">${d.desc}</div>
+        </div>
+      </div>
+    `).join('');
+
     const bossHtml = BOSS_POOL.map(b => `
       <div class="codex-item" style="border-color:#591d28;background:#1e1116;">
         <div class="shop-icon-box" style="width:30px;height:30px;">${iconHTML('skull', 20)}</div>
@@ -3645,17 +3851,19 @@
       </div>
     `).join('');
 
-    openModal(`${iconHTML('book', 18)} <span>图鉴 (15 徽章 / 8 随机 Boss)</span>`, `
-      <div style="font-weight:900;color:var(--gold);margin-bottom:6px;">徽章全集</div>
+    openModal(`${iconHTML('book', 18)} <span>图鉴 (20徽章 / 7特化骰 / 9Boss)</span>`, `
+      <div style="font-weight:900;color:var(--gold);margin-bottom:6px;">全 20 枚徽章</div>
       ${badgeHtml}
-      <div style="font-weight:900;color:#ff8090;margin:12px 0 6px;">随机 Boss 池（每局随机洗牌抽取）</div>
+      <div style="font-weight:900;color:#d88cff;margin:12px 0 6px;">商店特殊骰子柜台 (7 种)</div>
+      ${diceHtml}
+      <div style="font-weight:900;color:#ff8090;margin:12px 0 6px;">随机 Boss 池 (9 种，每大关提前预告)</div>
       ${bossHtml}
     `, [{ text: '关闭', cls: 'btn-blue', onClick: closeModal }]);
   }
 
   function openHandsTableModal() {
     const rows = HAND_DEFS.map(h => {
-      const s = getHandStats(h.id);
+      const s = getHandStats(h.id, false);
       return `
         <tr>
           <td style="font-weight:900;color:var(--gold);">${s.name}</td>
@@ -3666,18 +3874,19 @@
         </tr>
       `;
     }).join('');
-    openModal(`${iconHTML('book', 18)} <span>牌型等级与数值表</span>`, `
+    openModal(`${iconHTML('book', 18)} <span>牌型等级表 (已移除散牌)</span>`, `
       <table class="px-table">
         <thead><tr><th>牌型</th><th>等级</th><th>基础分</th><th>倍率</th><th>升级增量</th></tr></thead>
         <tbody>${rows}</tbody>
       </table>
       <div style="margin-top:8px;font-size:11px;color:var(--muted);">
-        仅参与凑型的骰子计分，其余骰子视为“场边骰”（可触发钢铁镀膜或极简美学）。
+        6~7 颗骰子保底至少为[一对]，其余未参与凑型的骰子均为“场边骰”（可触发钢铁镀膜或极简美学）。
       </div>
     `, [{ text: '知道了', cls: 'btn-blue', onClick: closeModal }]);
   }
 
   function openDiceInfoModal() {
+    const canSell = state.dice.length > 6 && !state.isAnimating;
     const list = state.dice.map((d, i) => {
       const facesHtml = d.faces.map((f, fi) =>
         `<div class="face-pip ${d.moddedFlags[fi] ? 'modded' : ''}">${f}</div>`
@@ -3685,26 +3894,44 @@
       const mat = MATERIALS[d.material];
       return `
         <div class="die-mod-item" style="flex-direction:column;align-items:flex-start;">
-          <div style="width:100%;display:flex;justify-content:space-between;">
-            <span style="font-weight:900;">骰子 #${i + 1}</span>
-            <span style="color:var(--gold);font-size:11px;">材质：${mat.name}</span>
+          <div style="width:100%;display:flex;justify-content:space-between;align-items:center;">
+            <span style="font-weight:900;">#${i + 1} ${d.name} <span style="color:var(--gold);font-size:11px;">(${mat.name})</span></span>
+            ${canSell ? `<button class="px-btn btn-red" data-sell-die="${i}" style="padding:3px 7px;font-size:10px;">出售 (+2金)</button>` : ''}
           </div>
           <div class="die-mod-faces">${facesHtml}</div>
-          <div style="font-size:10px;color:var(--muted);margin-top:4px;">${mat.desc}</div>
+          <div style="font-size:10px;color:var(--muted);margin-top:3px;">${mat.desc}</div>
         </div>
       `;
     }).join('');
-    openModal(`${iconHTML('die_mini', 18)} <span>我的 5 颗骰子 (30个面)</span>`, list, [{ text: '关闭', cls: 'btn-blue', onClick: closeModal }]);
+
+    openModal(`${iconHTML('die_mini', 18)} <span>我的骰盒 (${state.dice.length}/7 颗)</span>`, `
+      <div style="font-size:11px;color:#b8cbe0;margin-bottom:8px;">
+        骰盒下限 6 颗、上限 7 颗。${canSell ? '当前持有 7 颗，可出售多余骰子换回 +2 金币。' : '可在商店【特殊骰子柜台】扩充至 7 颗或替换现有骰子。'}
+      </div>
+      ${list}
+    `, [{ text: '关闭', cls: 'btn-blue', onClick: closeModal }]);
+
+    document.querySelectorAll('[data-sell-die]').forEach(btn => {
+      btn.onclick = () => {
+        if (state.dice.length <= 6 || state.isAnimating) return;
+        const idx = Number(btn.dataset.sellDie);
+        state.dice.splice(idx, 1);
+        state.gold += 2;
+        Sound.coin();
+        renderAll();
+        saveRunState();
+        openDiceInfoModal();
+      };
+    });
   }
 
   function openHelpModal() {
-    openModal(`${iconHTML('book', 18)} <span>玩法速览</span>`, `
-      <p style="margin-top:0;"><b>1. 核心目标</b>：每关在有限的出手机会内，点击骰子锁仓并重掷其余骰子，凑出高分牌型达到目标分过关（主线 6 关 + 无尽模式）。</p>
-      <p><b>2. 结算公式</b>：<b>(牌型基础分 + 计分骰点数和 + 加分效果) × 总倍率</b>。</p>
-      <p><b>3. 触发顺序</b>：牌型定基 → 计分骰(从左到右) → 场边骰 → 徽章槽(从左到右)。把 <b>+倍率</b> 排在 <b>×倍率</b> 左边可触发指数暴涨。</p>
-      <p><b>4. 随机 Boss 池</b>：共有 8 种 Boss 机制，每局随机洗牌抽取，不会固定重复。</p>
-      <p><b>5. 盘后商店</b>：存钱吃利息（每 5 金 +1，上限 5）。可买徽章、升级牌型、贴点数或镀膜（黄金 / 玻璃 / 钢铁）。</p>
-    `, [{ text: '明白了', cls: 'btn-green', onClick: closeModal }]);
+    openModal(`${iconHTML('book', 18)} <span>玩法速览 (v4)</span>`, `
+      <p style="margin-top:0;"><b>1. 完整 18 关</b>：共 6 大关（每大关 3 关），打穿 <b>6-3（目标 100,000 分）</b>即为通关，之后可进入无尽模式。局内自动存盘，随时可回主页断点续玩。</p>
+      <p><b>2. 6~7 颗骰子（无散牌）</b>：开局即享 6 颗骰子，保底牌型为[一对]，新增[通天顺]与[六条]。可在商店【特殊骰子柜台】购买特化骰扩充至 7 颗或替换旧骰。</p>
+      <p><b>3. 结算顺序</b>：牌型定基 → 计分骰(从左到右) → 场边骰 → 徽章槽(从左到右)。把 <b>+倍率</b> 放 <b>×倍率</b> 左边可触发指数爆发。</p>
+      <p><b>4. Boss 提前预告</b>：每大关从第 1 关起就公开本大关 Boss，共有 9 种公平随机 Boss，提前进商店买对策牌即可轻松破解。</p>
+    `, [{ text: '开始构筑', cls: 'btn-green', onClick: closeModal }]);
   }
 
   function setAlertToast(msg) {
@@ -3735,9 +3962,7 @@
     document.getElementById('modal-mask').classList.add('show');
   }
 
-  function closeModal() {
-    document.getElementById('modal-mask').classList.remove('show');
-  }
+  function closeModal() { document.getElementById('modal-mask').classList.remove('show'); }
 
   /* ===================================================
      13. UI 渲染层
@@ -3768,15 +3993,33 @@
     document.getElementById('hud-progress').style.width = `${pct}%`;
 
     const bossBanner = document.getElementById('hud-boss');
+    const previewStrip = document.getElementById('hud-boss-preview');
+
     if (state.currentBoss && state.phase === 'play') {
-      bossBanner.innerHTML = `${iconHTML('skull', 14)} <span>${state.currentBoss.name}：${state.currentBoss.desc}</span>`;
+      bossBanner.innerHTML = `${iconHTML('skull', 14)} <span>${state.currentBoss.name}：${getBossDisplayDesc(state.currentBoss)}</span>`;
       bossBanner.classList.add('show');
+      previewStrip.classList.remove('show');
+    } else if (state.phase === 'play' && info.anteBoss) {
+      bossBanner.classList.remove('show');
+      previewStrip.innerHTML = `${iconHTML('eye', 13)} <span>本大关 ${info.anteLabel} BOSS预告：<b style="color:#ff99a2;">${info.anteBoss.name}</b>（点看详情）</span>`;
+      previewStrip.classList.add('show');
+      previewStrip.onclick = () => {
+        Sound.click(true);
+        openModal(`${iconHTML('skull', 18)} <span>${info.anteLabel} BOSS 提前情报</span>`, `
+          <div style="font-size:15px;font-weight:900;color:#ff99a2;margin-bottom:6px;">${info.anteBoss.name}</div>
+          <div style="padding:8px;background:#101720;border:2px solid var(--mult);">${getBossDisplayDesc(info.anteBoss)}</div>
+          <div style="margin-top:8px;font-size:11px;color:var(--muted);">提前规划商店购物与骰面改造，可从容破解本大关 Boss。</div>
+        `, [{ text: '明白了', cls: 'btn-blue', onClick: closeModal }]);
+      };
     } else {
       bossBanner.classList.remove('show');
+      previewStrip.classList.remove('show');
     }
 
     document.getElementById('hands-left').textContent = state.handsLeft;
     document.getElementById('hands-max').textContent = state.handsMax;
+    document.getElementById('dice-count-play').textContent = state.dice.length;
+    document.getElementById('dice-count-shop').textContent = state.dice.length;
   }
 
   function renderBadges() {
@@ -3799,9 +4042,15 @@
         if (b.id === 'snowball') subVal = `+${b.snowballMult || 0}倍`;
         else if (b.id === 'six_grow') subVal = `×${(b.sixMult || 1.0).toFixed(2)}`;
         else if (b.id === 'saver') subVal = `+${Math.min(25, Math.floor(state.gold / 2))}倍`;
+        else if (b.id === 'battle_hardened') subVal = `+${b.battleChips || 45}分`;
+        else if (b.id === 'dice_vip') subVal = `+${b.vipMult || 0}倍`;
+        else if (b.id === 'mat_resonance') {
+          const c = getSpecialMatCount();
+          subVal = c > 0 ? `×${Math.pow(1.25, c).toFixed(2)}` : '×1';
+        }
 
         slot.innerHTML = `
-          <div class="badge-art-frame">${iconHTML(def.sprite, 30)}</div>
+          <div class="badge-art-frame">${iconHTML(def.sprite, 28)}</div>
           <div class="badge-name">${def.name}</div>
           ${subVal ? `<div class="badge-val">${subVal}</div>` : ''}
         `;
@@ -3816,77 +4065,95 @@
     const scoringSet = new Set(evalRes.scoringIndices);
     const rollingSet = new Set(rollingIndices);
 
-    const row = document.getElementById('dice-row');
-    row.innerHTML = '';
+    const wrapAll = document.getElementById('dice-rows-wrap');
+    wrapAll.innerHTML = '';
 
-    state.dice.forEach((d, i) => {
-      const wrap = document.createElement('div');
-      wrap.id = `die-wrap-${i}`;
-      wrap.style.setProperty('--die-i', i);
-      const isScoring = scoringSet.has(i);
-      const isBanned = isDieBannedByBoss(d);
+    // 6 颗骰子分 3 + 3；7 颗骰子分 4 + 3 居中
+    const topCount = state.dice.length === 7 ? 4 : 3;
+    const rows = [
+      state.dice.map((d, i) => ({ d, i })).slice(0, topCount),
+      state.dice.map((d, i) => ({ d, i })).slice(topCount)
+    ];
 
-      wrap.className = 'die-wrap'
-        + (d.rustLocked ? ' rust-locked' : (d.locked ? ' locked' : ''))
-        + (!rollingSet.has(i) && isScoring ? ' scoring' : '')
-        + (rollingSet.has(i) ? ' rolling' : '')
-        + (isBanned ? ' disabled-ban' : '');
+    rows.forEach((rowItems) => {
+      const rowEl = document.createElement('div');
+      rowEl.className = 'dice-row-line' + (rowItems.length >= 4 ? ' row-4' : '');
 
-      const lockPin = document.createElement('div');
-      lockPin.className = 'lock-pin';
-      lockPin.innerHTML = iconHTML(d.rustLocked ? 'rust_lock' : 'lock', 13);
+      rowItems.forEach(({ d, i }) => {
+        const wrap = document.createElement('div');
+        wrap.id = `die-wrap-${i}`;
+        wrap.style.setProperty('--die-i', i);
+        const isScoring = scoringSet.has(i);
+        const isBanned = isDieBannedByBoss(d);
 
-      const canvas = document.createElement('canvas');
-      canvas.id = `die-canvas-${i}`;
-      canvas.className = 'die-canvas';
-      drawSquarePixelDie(canvas, d.value, d.material);
+        wrap.className = 'die-wrap'
+          + (d.rustLocked ? ' rust-locked' : (d.locked ? ' locked' : ''))
+          + (!rollingSet.has(i) && isScoring ? ' scoring' : '')
+          + (rollingSet.has(i) ? ' rolling' : '')
+          + (isBanned ? ' disabled-ban' : '');
 
-      const shadow = document.createElement('div');
-      shadow.className = 'die-shadow';
+        const lockPin = document.createElement('div');
+        lockPin.className = 'lock-pin';
+        lockPin.innerHTML = iconHTML(d.rustLocked ? 'rust_lock' : 'lock', 12);
 
-      const meta = document.createElement('div');
-      meta.className = 'die-meta';
-      if (d.rustLocked) {
-        meta.innerHTML = `<span class="tag-rust">锈锁</span>`;
-      } else if (d.locked) {
-        meta.innerHTML = `<span class="tag-lock">已锁</span>`;
-      } else if (isScoring) {
-        meta.innerHTML = `<span class="tag-score">计分</span>`;
-      } else {
-        meta.innerHTML = `<span class="tag-bench">场边</span>`;
-      }
+        const canvas = document.createElement('canvas');
+        canvas.id = `die-canvas-${i}`;
+        canvas.className = 'die-canvas';
+        drawSquarePixelDie(canvas, d.value, d.material);
 
-      wrap.appendChild(lockPin);
-      wrap.appendChild(canvas);
-      wrap.appendChild(shadow);
-      wrap.appendChild(meta);
+        const shadow = document.createElement('div');
+        shadow.className = 'die-shadow';
 
-      wrap.onclick = () => {
-        if (state.isAnimating || state.phase !== 'play') return;
-        if (d.rustLocked) {
-          Sound.click(false);
-          setBurstText('BOSS[生锈暗锁]：此骰子本手无法解锁', '#ff8090');
-          return;
-        }
-        d.locked = !d.locked;
-        Sound.click(d.locked);
-        renderDice();
-        updateButtons();
-      };
+        const meta = document.createElement('div');
+        meta.className = 'die-meta';
+        if (d.rustLocked) meta.innerHTML = `<span class="tag-rust">锈锁</span>`;
+        else if (d.locked) meta.innerHTML = `<span class="tag-lock">已锁</span>`;
+        else if (isScoring) meta.innerHTML = `<span class="tag-score">计分</span>`;
+        else meta.innerHTML = `<span class="tag-bench">场边</span>`;
 
-      row.appendChild(wrap);
+        wrap.appendChild(lockPin);
+        wrap.appendChild(canvas);
+        wrap.appendChild(shadow);
+        wrap.appendChild(meta);
+
+        wrap.onclick = () => {
+          if (state.isAnimating || state.phase !== 'play') return;
+          if (d.rustLocked) {
+            Sound.click(false);
+            setBurstText('BOSS[生锈暗锁]：此骰子本手无法解锁', '#ff8090');
+            return;
+          }
+          d.locked = !d.locked;
+          Sound.click(d.locked);
+          renderDice();
+          updateButtons();
+          saveRunState();
+        };
+
+        rowEl.appendChild(wrap);
+      });
+
+      wrapAll.appendChild(rowEl);
     });
   }
 
   function updateLivePreview() {
     const evalRes = evaluateDice(state.dice, hasBadge('wrap_bound'));
-    const hs = getHandStats(evalRes.handId);
+    const hs = getHandStats(evalRes.handId, true);
     document.getElementById('hand-title').innerHTML = `<span>[ ${hs.name} ]</span><span class="hand-lv">Lv.${hs.lv}</span>`;
     document.getElementById('box-chips').textContent = hs.chips;
     const multEl = document.getElementById('box-mult');
     multEl.textContent = hs.mult;
     multEl.classList.toggle('on-fire', hs.mult >= 15);
-    setBurstText(`基础预览：${hs.chips} × ${hs.mult} = ${hs.chips * hs.mult}（未含骰面与徽章）`, '#b0c4d8');
+
+    if (state.currentBoss && state.currentBoss.id === 'no_repeat' && state.lastHandIdInStage === evalRes.handId) {
+      setBurstText(`警告：与上一手[${hs.name}]重复，打出将记 0 分！`, '#fe4c55');
+    } else if (state.currentBoss && state.currentBoss.id === 'slow_start' && state.handsLeft === state.handsMax) {
+      setBurstText(`首手提示：基础 ${hs.chips}×${hs.mult}（慢热开局本手得分减半）`, '#ffbe2e');
+    } else {
+      const taxTag = (state.currentBoss && state.currentBoss.id === 'hand_tax') ? ' [已扣30%税]' : '';
+      setBurstText(`基础预览：${hs.chips} × ${hs.mult} = ${hs.chips * hs.mult}${taxTag}（未含骰面与徽章）`, '#b0c4d8');
+    }
   }
 
   function updateButtons() {
@@ -3902,28 +4169,32 @@
   }
 
   function renderShop() {
+    const refCost = getShopRefreshCost();
     const refBtn = document.getElementById('btn-refresh');
-    refBtn.innerHTML = `${iconHTML('reroll', 14)} <span>刷新 (${state.shop.refreshCost}金)</span>`;
-    refBtn.disabled = state.gold < state.shop.refreshCost;
+    refBtn.innerHTML = `${iconHTML('reroll', 14)} <span>刷新 (${refCost}金)</span>`;
+    refBtn.disabled = state.gold < refCost;
 
+    // 3 枚徽章（紧凑横条卡片）
     const bWrap = document.getElementById('shop-badges');
     bWrap.innerHTML = '';
     state.shop.badges.forEach((item, idx) => {
       const card = document.createElement('div');
-      card.className = 'shop-card px-panel' + (item.sold ? ' sold' : '');
+      card.className = 'shop-row-card px-panel' + (item.sold ? ' sold' : '');
       if (item.sold) {
         card.textContent = '已售罄';
       } else {
         const cantAfford = state.gold < item.price || state.badges.length >= 5;
         card.innerHTML = `
-          <div class="shop-card-top">
-            <div class="shop-icon-box">${iconHTML(item.sprite, 26)}</div>
-            <span class="shop-card-name">${item.name}</span>
-            <span class="shop-card-rarity" style="color:${RARITY_COLOR[item.rarity]};background:#101720;">${RARITY_LABEL[item.rarity]}</span>
+          <div class="shop-icon-box">${iconHTML(item.sprite, 24)}</div>
+          <div class="shop-row-info">
+            <div class="shop-row-head">
+              <span class="shop-card-name">${item.name}</span>
+              <span class="shop-card-rarity" style="color:${RARITY_COLOR[item.rarity]};background:#101720;">${RARITY_LABEL[item.rarity]}</span>
+            </div>
+            <div class="shop-row-desc">${item.desc}</div>
           </div>
-          <div class="shop-card-desc">${item.desc}</div>
-          <button class="px-btn btn-gold px-btn-row shop-buy-btn" ${cantAfford ? 'disabled' : ''}>
-            ${iconHTML('coin', 13)} <span>购买 (${item.price})</span>
+          <button class="px-btn btn-gold px-btn-row shop-row-buy" ${cantAfford ? 'disabled' : ''}>
+            ${iconHTML('coin', 12)} <span>${item.price}</span>
           </button>
         `;
         card.querySelector('button').onclick = () => buyShopBadge(idx);
@@ -3931,6 +4202,40 @@
       bWrap.appendChild(card);
     });
 
+    // 2 颗特殊骰子柜台
+    const dWrap = document.getElementById('shop-dice');
+    dWrap.innerHTML = '';
+    state.shop.dice.forEach((item, idx) => {
+      const card = document.createElement('div');
+      card.className = 'shop-card dice-shelf px-panel' + (item.sold ? ' sold' : '');
+      if (item.sold) {
+        card.textContent = '已售罄';
+      } else {
+        const cantAfford = state.gold < item.price;
+        const facesHtml = item.faces.map(f => `<span class="mini-face ${f >= 5 ? 'hi-pip' : ''}">${f}</span>`).join('');
+        card.innerHTML = `
+          <div class="shop-card-top">
+            <canvas class="px-icon" id="shop-die-ico-${idx}" width="26" height="26" style="width:26px;height:26px;"></canvas>
+            <div>
+              <div class="shop-card-name">${item.name}</div>
+              <div style="font-size:9px;color:var(--gold);">${MATERIALS[item.material].name}材质</div>
+            </div>
+          </div>
+          <div class="mini-faces-row">${facesHtml}</div>
+          <div class="shop-card-desc">${item.desc}</div>
+          <button class="px-btn btn-purple px-btn-row shop-buy-btn" ${cantAfford ? 'disabled' : ''}>
+            ${iconHTML('coin', 12)} <span>${state.dice.length < 7 ? '购入/替换' : '替换'} (${item.price})</span>
+          </button>
+        `;
+        card.querySelector('button').onclick = () => buyShopDie(idx);
+        dWrap.appendChild(card);
+        drawSquarePixelDie(document.getElementById(`shop-die-ico-${idx}`), item.faces[5], item.material);
+        return;
+      }
+      dWrap.appendChild(card);
+    });
+
+    // 2 个改造消耗品
     const cWrap = document.getElementById('shop-consumables');
     cWrap.innerHTML = '';
     state.shop.consumables.forEach((item, idx) => {
@@ -3942,12 +4247,12 @@
         const cantAfford = state.gold < item.price;
         card.innerHTML = `
           <div class="shop-card-top">
-            <div class="shop-icon-box">${iconHTML(item.sprite, 26)}</div>
+            <div class="shop-icon-box">${iconHTML(item.sprite, 24)}</div>
             <span class="shop-card-name">${item.name}</span>
           </div>
           <div class="shop-card-desc">${item.desc}</div>
           <button class="px-btn btn-blue px-btn-row shop-buy-btn" ${cantAfford ? 'disabled' : ''}>
-            ${iconHTML('coin', 13)} <span>购买 (${item.price})</span>
+            ${iconHTML('coin', 12)} <span>购买 (${item.price})</span>
           </button>
         `;
         card.querySelector('button').onclick = () => buyConsumable(idx);
@@ -3955,14 +4260,15 @@
       cWrap.appendChild(card);
     });
 
+    // 下一关与本大关 Boss 预告
     const nextInfo = getStageInfo(state.stageIndex + 1);
     const prevEl = document.getElementById('shop-next-preview');
     if (nextInfo.isBoss && nextInfo.boss) {
       prevEl.className = 'next-preview boss-warn';
-      prevEl.innerHTML = `${iconHTML('skull', 14)} 下一关 BOSS ${nextInfo.label}（目标 ${nextInfo.target.toLocaleString()}）<br><b>${nextInfo.boss.name}</b>：${nextInfo.boss.desc}`;
+      prevEl.innerHTML = `${iconHTML('skull', 14)} 下一关 BOSS ${nextInfo.label}（目标 ${nextInfo.target.toLocaleString()}）<br><b>${nextInfo.boss.name}</b>：${getBossDisplayDesc(nextInfo.boss)}`;
     } else {
       prevEl.className = 'next-preview';
-      prevEl.textContent = `下一关：关卡 ${nextInfo.label}（目标 ${nextInfo.target.toLocaleString()} 分）`;
+      prevEl.innerHTML = `下一关：关卡 ${nextInfo.label}（目标 ${nextInfo.target.toLocaleString()} 分）<br><span style="color:#ff99a2;font-size:10px;">本大关 ${nextInfo.anteLabel} BOSS：${nextInfo.anteBoss.name} — ${getBossDisplayDesc(nextInfo.anteBoss)}</span>`;
     }
   }
 
@@ -3986,9 +4292,10 @@
   }
 
   /* ===================================================
-     14. 初始化静态图标、事件绑定与启动
+     14. 初始化与事件绑定
   =================================================== */
   function mountStaticIcons() {
+    document.getElementById('icon-resume-slot').innerHTML = iconHTML('resume', 17);
     document.getElementById('icon-start-slot').innerHTML = iconHTML('play', 18);
     document.getElementById('icon-codex-slot').innerHTML = iconHTML('book', 16);
     document.getElementById('icon-rules-slot').innerHTML = iconHTML('die_mini', 16);
@@ -4000,7 +4307,18 @@
     document.getElementById('icon-shop-title').innerHTML = iconHTML('shop', 18);
   }
 
-  document.getElementById('btn-start-game').onclick = startNewRun;
+  document.getElementById('btn-resume-game').onclick = resumeSavedRun;
+  document.getElementById('btn-start-game').onclick = () => {
+    const saved = loadRunState();
+    if (saved) {
+      openModal('<span>开始新局</span>', '检测到未完成的存档进度，开始新局将覆盖旧存档，确定吗？', [
+        { text: '取消', cls: 'btn-dark', onClick: closeModal },
+        { text: '覆盖开新局', cls: 'btn-red', onClick: () => { closeModal(); startNewRun(); } }
+      ]);
+    } else {
+      startNewRun();
+    }
+  };
   document.getElementById('btn-title-codex').onclick = () => { Sound.click(true); openCodexModal(); };
   document.getElementById('btn-title-rules').onclick = () => { Sound.click(true); openHelpModal(); };
 
@@ -4012,7 +4330,7 @@
     FX.burstOnEl(document.getElementById('hero-die-btn'), '#ffd32a', 14);
   };
 
-  document.getElementById('btn-speed').onclick = (e) => {
+  document.getElementById('btn-speed').onclick = () => {
     speedMult = speedMult === 1 ? 2 : 1;
     const btn = document.getElementById('btn-speed');
     document.getElementById('speed-label').textContent = `${speedMult}x`;
@@ -4021,10 +4339,9 @@
   };
 
   document.getElementById('btn-home').onclick = () => {
-    openModal('<span>返回主页</span>', '返回初始主界面将放弃本局进度，确定吗？', [
-      { text: '取消', cls: 'btn-dark', onClick: closeModal },
-      { text: '返回主页', cls: 'btn-red', onClick: () => { closeModal(); showTitleScreen(); } }
-    ]);
+    saveRunState();
+    Sound.click(false);
+    showTitleScreen();
   };
   document.getElementById('btn-reroll').onclick = onReroll;
   document.getElementById('btn-score').onclick = onScoreHand;
@@ -4047,7 +4364,6 @@
     if (Sound.enabled) Sound.click(true);
   };
 
-  // iOS Safari 首次触控静默解锁音效
   const unlockOnce = () => {
     Sound.unlockIOS();
     window.removeEventListener('touchstart', unlockOnce);
